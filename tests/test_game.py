@@ -381,3 +381,17 @@ def test_fastapi_phase3_full_flow(tmp_path, monkeypatch):
     assert len(final_reports["reports"]) == 1
     assert final_reports["reports"][0]["result"] == "victory"
     assert len(final_reports["reports"][0]["rounds"]) >= 1
+
+
+def test_unit_svg_assets_valid_and_served():
+    """Every UnitType must have a well-formed SVG portrait served under /assets/units/."""
+    import xml.etree.ElementTree as ET
+
+    client = TestClient(app)
+    for utype in UnitType:
+        res = client.get(f"/assets/units/{utype.value}.svg")
+        assert res.status_code == 200, f"Missing SVG for {utype.value}"
+        assert "svg" in res.headers.get("content-type", "").lower()
+        root = ET.fromstring(res.text)
+        assert root.tag.endswith("svg")
+

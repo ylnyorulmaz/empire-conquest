@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Peasant">
+  <defs>
+    <radialGradient id="bg-peasant" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#4e3d28"/>
+      <stop offset="65%" stop-color="#2c221a"/>
+      <stop offset="100%" stop-color="#191412"/>
+    </radialGradient>
+    <linearGradient id="gold-frame-peasant" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/>
+      <stop offset="50%" stop-color="#c99a36"/>
+      <stop offset="100%" stop-color="#8c661c"/>
+    </linearGradient>
+    <linearGradient id="straw-hat" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f3d27a"/>
+      <stop offset="100%" stop-color="#b98632"/>
+    </linearGradient>
+    <linearGradient id="tunic-peasant" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8a6a47"/>
+      <stop offset="100%" stop-color="#4e3823"/>
+    </linearGradient>
+    <linearGradient id="iron-fork" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dfe8ef"/>
+      <stop offset="100%" stop-color="#6c7a86"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#bg-peasant)" stroke="url(#gold-frame-peasant)" stroke-width="3.5"/>
+  <rect x="9" y="9" width="102" height="102" rx="14" fill="none" stroke="#d4a843" stroke-opacity="0.28" stroke-width="1.2"/>
+
+  <!-- Pitchfork Behind Shoulder -->
+  <g transform="rotate(18 86 58)">
+    <rect x="85" y="40" width="5" height="68" rx="2" fill="#6d4724" stroke="#2c1a0a" stroke-width="1.2"/>
+    <path d="M77 20 L77 35 Q77 42 87.5 42 Q98 42 98 35 L98 20" fill="none" stroke="url(#iron-fork)" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="87.5" y1="18" x2="87.5" y2="42" stroke="url(#iron-fork)" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Shoulders & Tunic -->
+  <path d="M24 106 C26 80 38 69 58 69 C78 69 90 80 92 106 Z" fill="url(#tunic-peasant)" stroke="#23170d" stroke-width="2"/>
+  <!-- Leather Suspender Strap -->
+  <path d="M40 72 L46 106 L54 106 L48 70 Z" fill="#3e2715"/>
+  <path d="M76 72 L70 106 L62 106 L68 70 Z" fill="#3e2715"/>
+  <!-- Shirt Collar -->
+  <path d="M48 70 L58 83 L68 70 Z" fill="#d9c6a3"/>
+
+  <!-- Head & Determined Face -->
+  <circle cx="58" cy="52" r="14" fill="#e5b98e" stroke="#5c3d22" stroke-width="1.6"/>
+  <!-- Eyes & Beard Stubble -->
+  <circle cx="53" cy="51" r="1.8" fill="#2b1d12"/>
+  <circle cx="63" cy="51" r="1.8" fill="#2b1d12"/>
+  <path d="M53 58 Q58 61 63 58" fill="none" stroke="#6c4727" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Straw Hat -->
+  <ellipse cx="58" cy="41" rx="27" ry="6.5" fill="url(#straw-hat)" stroke="#6c4918" stroke-width="1.8"/>
+  <path d="M41 40 C43 24 73 24 75 40 Z" fill="url(#straw-hat)" stroke="#6c4918" stroke-width="1.8"/>
+  <path d="M42 38 Q58 42 74 38" fill="none" stroke="#9b3424" stroke-width="3.2"/>
+
+  <!-- Loot Sack (Bottom Left) -->
+  <g transform="translate(20, 74)">
+    <path d="M8 10 C3 16 2 28 14 29 C26 28 25 16 20 10 Z" fill="#c9a46b" stroke="#5b4120" stroke-width="1.8"/>
+    <path d="M10 10 L7 4 L14 7 L21 4 L18 10 Z" fill="#b48d53" stroke="#5b4120" stroke-width="1.4"/>
+    <line x1="9" y1="11" x2="19" y2="11" stroke="#8b2c1d" stroke-width="2.2"/>
+    <circle cx="14" cy="20" r="4" fill="#f0c850" stroke="#7d5814" stroke-width="1"/>
+  </g>
+</svg>

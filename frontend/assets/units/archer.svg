@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Archer">
+  <defs>
+    <radialGradient id="bg-archer" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#2c4d32"/>
+      <stop offset="65%" stop-color="#1a2d1f"/>
+      <stop offset="100%" stop-color="#111914"/>
+    </radialGradient>
+    <linearGradient id="gold-frame-archer" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/>
+      <stop offset="50%" stop-color="#c99a36"/>
+      <stop offset="100%" stop-color="#8c661c"/>
+    </linearGradient>
+    <linearGradient id="tunic-archer" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3c7a47"/>
+      <stop offset="100%" stop-color="#1e4226"/>
+    </linearGradient>
+    <linearGradient id="bow-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d49a52"/>
+      <stop offset="100%" stop-color="#6e4418"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#bg-archer)" stroke="url(#gold-frame-archer)" stroke-width="3.5"/>
+  <rect x="9" y="9" width="102" height="102" rx="14" fill="none" stroke="#d4a843" stroke-opacity="0.28" stroke-width="1.2"/>
+
+  <!-- Quiver & Fletched Arrows Behind Shoulder -->
+  <g transform="rotate(-18 35 44)">
+    <rect x="28" y="42" width="12" height="30" rx="3" fill="#633c1b" stroke="#2c190a" stroke-width="1.5"/>
+    <line x1="31" y1="26" x2="31" y2="43" stroke="#d9c298" stroke-width="2"/>
+    <line x1="36" y1="24" x2="36" y2="43" stroke="#d9c298" stroke-width="2"/>
+    <path d="M27 28 L31 23 L35 28 Z" fill="#e74c3c"/>
+    <path d="M32 26 L36 21 L40 26 Z" fill="#f3d27a"/>
+  </g>
+
+  <!-- Forest Ranger Body -->
+  <path d="M22 106 C24 78 36 68 54 68 C72 68 82 78 84 106 Z" fill="url(#tunic-archer)" stroke="#112616" stroke-width="2"/>
+  <!-- Cross Belt -->
+  <path d="M36 72 L72 104 L64 106 L30 76 Z" fill="#5b3719"/>
+
+  <!-- Head & Feathered Cap -->
+  <circle cx="54" cy="52" r="13.5" fill="#e5ba90" stroke="#5b3c20" stroke-width="1.5"/>
+  <circle cx="50" cy="51" r="1.7" fill="#1e1512"/>
+  <circle cx="59" cy="51" r="1.7" fill="#1e1512"/>
+  <path d="M51 58 Q55 60 59 58" fill="none" stroke="#7a4c2a" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Ranger Hat + Red Feather -->
+  <path d="M37 46 C38 30 50 24 66 26 L73 43 Q55 48 37 46 Z" fill="url(#tunic-archer)" stroke="#112616" stroke-width="1.8"/>
+  <path d="M34 45 Q55 51 74 43" fill="none" stroke="#d4a843" stroke-width="2.2"/>
+  <path d="M40 34 C29 22 25 18 22 15 C32 16 40 22 45 31 Z" fill="#d94234" stroke="#5e1610" stroke-width="1.2"/>
+
+  <!-- Drawn Recurve Longbow & Nocked Arrow (Right Side) -->
+  <g>
+    <!-- Bowstring -->
+    <polyline points="82,22 66,60 82,98" fill="none" stroke="#f0e6d2" stroke-width="1.6" stroke-opacity="0.9"/>
+    <!-- Curved Bow Limbs -->
+    <path d="M82 22 C102 36 102 84 82 98" fill="none" stroke="url(#bow-wood)" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M82 22 C102 36 102 84 82 98" fill="none" stroke="#f5d287" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Arrow Shaft & Steel Broadhead -->
+    <line x1="64" y1="60" x2="104" y2="60" stroke="#f2e2be" stroke-width="2.6"/>
+    <path d="M100 54 L111 60 L100 66 L103 60 Z" fill="#eef6fc" stroke="#293540" stroke-width="1.1"/>
+    <!-- Fletching -->
+    <path d="M62 60 L69 55 L71 60 L69 65 Z" fill="#e74c3c"/>
+  </g>
+</svg>

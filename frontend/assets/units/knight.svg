@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Knight">
+  <defs>
+    <radialGradient id="bg-knight" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#4e3069"/>
+      <stop offset="60%" stop-color="#2a1b3d"/>
+      <stop offset="100%" stop-color="#151020"/>
+    </radialGradient>
+    <linearGradient id="gold-frame-knight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fae08c"/>
+      <stop offset="50%" stop-color="#d4a238"/>
+      <stop offset="100%" stop-color="#8c6216"/>
+    </linearGradient>
+    <linearGradient id="plate-steel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#bcc8d4"/>
+      <stop offset="100%" stop-color="#5a6775"/>
+    </linearGradient>
+    <linearGradient id="royal-plume" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff5e4d"/>
+      <stop offset="100%" stop-color="#8f1818"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#bg-knight)" stroke="url(#gold-frame-knight)" stroke-width="3.8"/>
+  <rect x="9" y="9" width="102" height="102" rx="14" fill="none" stroke="#fae08c" stroke-opacity="0.35" stroke-width="1.3"/>
+
+  <!-- Golden Sunburst Halo Behind Knight -->
+  <circle cx="60" cy="48" r="28" fill="#d4a843" fill-opacity="0.1"/>
+
+  <!-- Jousting Lance & Royal Banner (Right) -->
+  <g>
+    <path d="M90 105 L95 14 L100 105 Z" fill="url(#plate-steel)" stroke="#232c36" stroke-width="1.5"/>
+    <path d="M95 20 L110 28 L104 33 L110 38 L95 40 Z" fill="url(#royal-plume)" stroke="#4c0e0e" stroke-width="1"/>
+    <circle cx="95" cy="76" r="6" fill="url(#gold-frame-knight)" stroke="#3d2809" stroke-width="1.3"/>
+  </g>
+
+  <!-- Flowing Crimson Plume -->
+  <path d="M58 26 C52 10 34 10 24 22 C35 20 42 25 46 33 C51 28 55 27 58 26 Z" fill="url(#royal-plume)" stroke="#4c0e0e" stroke-width="1.4"/>
+  <path d="M60 25 C64 11 77 12 84 20 C75 19 70 23 67 28 Z" fill="url(#royal-plume)" stroke="#4c0e0e" stroke-width="1.2"/>
+
+  <!-- Heavy Plate Shoulders & Cape -->
+  <path d="M18 106 C20 76 34 66 58 66 C82 66 94 76 96 106 Z" fill="#7d1924" stroke="#2b090e" stroke-width="2"/>
+  <!-- Gold-Trimmed Pauldrons -->
+  <path d="M22 79 Q34 62 50 70 L46 88 Q30 90 22 79 Z" fill="url(#plate-steel)" stroke="url(#gold-frame-knight)" stroke-width="2.2"/>
+  <path d="M92 79 Q80 62 64 70 L68 88 Q84 90 92 79 Z" fill="url(#plate-steel)" stroke="url(#gold-frame-knight)" stroke-width="2.2"/>
+  <!-- Plate Chest -->
+  <path d="M42 70 L74 70 L71 106 L45 106 Z" fill="url(#plate-steel)" stroke="#2a333d" stroke-width="1.8"/>
+  <path d="M58 72 L58 104 M47 84 L69 84" stroke="url(#gold-frame-knight)" stroke-width="2.6"/>
+
+  <!-- Great Helm / Visored Knight Helmet -->
+  <path d="M40 38 C40 24 76 24 76 38 L74 63 Q58 72 42 63 Z" fill="url(#plate-steel)" stroke="#232c36" stroke-width="2"/>
+  <!-- Gold Crown Band & Cross -->
+  <rect x="40" y="34" width="36" height="4.5" fill="url(#gold-frame-knight)"/>
+  <rect x="55.5" y="34" width="5" height="32" fill="url(#gold-frame-knight)"/>
+  <!-- Eye Visor Slit -->
+  <path d="M44 45 L72 45 L70 49 L46 49 Z" fill="#131722"/>
+  <!-- Breathing Slits -->
+  <line x1="47" y1="54" x2="52" y2="54" stroke="#2c3742" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="47" y1="58" x2="52" y2="58" stroke="#2c3742" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="64" y1="54" x2="69" y2="54" stroke="#2c3742" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="64" y1="58" x2="69" y2="58" stroke="#2c3742" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Royal Crest Shield (Bottom Left) -->
+  <path d="M20 74 L48 74 L48 89 C48 100 34 107 34 107 C34 107 20 100 20 89 Z" fill="#2c1b47" stroke="url(#gold-frame-knight)" stroke-width="3"/>
+  <path d="M34 80 L37 88 L45 88 L38.5 93 L41 100 L34 95.5 L27 100 L29.5 93 L23 88 L31 88 Z" fill="#fae08c"/>
+</svg>
