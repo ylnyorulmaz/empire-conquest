@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Archery Range">
+  <defs>
+    <radialGradient id="b-arch" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#294e32"/>
+      <stop offset="70%" stop-color="#192d1f"/>
+      <stop offset="100%" stop-color="#111914"/>
+    </radialGradient>
+    <linearGradient id="g-arch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-arch)" stroke="url(#g-arch)" stroke-width="3.5"/>
+  <!-- Wooden Shelter Roof -->
+  <polygon points="16,44 60,22 104,44" fill="#6b4220" stroke="#2c190a" stroke-width="2"/>
+  <rect x="24" y="44" width="6" height="54" fill="#5e3819"/>
+  <rect x="90" y="44" width="6" height="54" fill="#5e3819"/>
+  <!-- Archery Target Stand -->
+  <line x1="60" y1="74" x2="46" y2="100" stroke="#7d5029" stroke-width="4" stroke-linecap="round"/>
+  <line x1="60" y1="74" x2="74" y2="100" stroke="#7d5029" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="68" r="22" fill="#f0e6d2" stroke="#5e3a1a" stroke-width="2.5"/>
+  <circle cx="60" cy="68" r="16" fill="#2d6496"/>
+  <circle cx="60" cy="68" r="10.5" fill="#d43f31"/>
+  <circle cx="60" cy="68" r="5" fill="#f5cf58"/>
+  <!-- Bullseye Arrow -->
+  <line x1="60" y1="68" x2="92" y2="42" stroke="#f0d9a3" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="88,45 97,36 96,43 91,47" fill="#e74c3c"/>
+</svg>

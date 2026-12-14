@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Blacksmith">
+  <defs>
+    <radialGradient id="b-bs" cx="50%" cy="65%" r="65%">
+      <stop offset="0%" stop-color="#85351a"/>
+      <stop offset="55%" stop-color="#3d1c1d"/>
+      <stop offset="100%" stop-color="#191015"/>
+    </radialGradient>
+    <linearGradient id="g-bs" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+    <linearGradient id="iron-bs" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dce4ec"/><stop offset="100%" stop-color="#4e5966"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-bs)" stroke="url(#g-bs)" stroke-width="3.5"/>
+  <!-- Forge Flame Glow -->
+  <path d="M40 72 C36 52 50 40 60 24 C70 40 84 52 80 72 Z" fill="#ff7b29" opacity="0.75"/>
+  <path d="M48 72 C46 58 55 48 60 36 C65 48 74 58 72 72 Z" fill="#ffd154" opacity="0.9"/>
+  <!-- Heavy Anvil -->
+  <path d="M22 68 L94 68 L100 62 L76 62 L72 76 L84 94 L34 94 L46 76 L34 74 Z" fill="url(#iron-bs)" stroke="#1e242b" stroke-width="2"/>
+  <!-- Hammer -->
+  <g transform="rotate(-28 66 48)">
+    <rect x="63" y="40" width="6" height="42" rx="2" fill="#7d4f25" stroke="#2c190a" stroke-width="1.4"/>
+    <rect x="52" y="30" width="28" height="13" rx="2.5" fill="url(#iron-bs)" stroke="#1e242b" stroke-width="1.8"/>
+  </g>
+  <!-- Flying Sparks -->
+  <circle cx="34" cy="48" r="2.2" fill="#ffe885"/>
+  <circle cx="88" cy="44" r="2.4" fill="#ffe885"/>
+  <circle cx="44" cy="34" r="1.6" fill="#ff9e42"/>
+  <circle cx="80" cy="30" r="1.8" fill="#ff9e42"/>
+</svg>

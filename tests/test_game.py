@@ -384,13 +384,20 @@ def test_fastapi_phase3_full_flow(tmp_path, monkeypatch):
 
 
 def test_unit_svg_assets_valid_and_served():
-    """Every UnitType must have a well-formed SVG portrait served under /assets/units/."""
+    """Every UnitType and BuildingType must have a well-formed SVG served over HTTP."""
     import xml.etree.ElementTree as ET
 
     client = TestClient(app)
     for utype in UnitType:
         res = client.get(f"/assets/units/{utype.value}.svg")
-        assert res.status_code == 200, f"Missing SVG for {utype.value}"
+        assert res.status_code == 200, f"Missing SVG for unit {utype.value}"
+        assert "svg" in res.headers.get("content-type", "").lower()
+        root = ET.fromstring(res.text)
+        assert root.tag.endswith("svg")
+
+    for btype in BuildingType:
+        res = client.get(f"/assets/buildings/{btype.value}.svg")
+        assert res.status_code == 200, f"Missing SVG for building {btype.value}"
         assert "svg" in res.headers.get("content-type", "").lower()
         root = ET.fromstring(res.text)
         assert root.tag.endswith("svg")

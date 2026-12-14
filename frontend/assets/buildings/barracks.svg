@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Barracks">
+  <defs>
+    <radialGradient id="b-bar" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#58262d"/>
+      <stop offset="70%" stop-color="#2f1720"/>
+      <stop offset="100%" stop-color="#191017"/>
+    </radialGradient>
+    <linearGradient id="g-bar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-bar)" stroke="url(#g-bar)" stroke-width="3.5"/>
+  <!-- Twin Battlement Towers -->
+  <path d="M22 98 L22 44 L29 44 L29 50 L36 50 L36 44 L43 44 L43 50 L50 50 L50 44 L70 44 L70 50 L77 50 L77 44 L84 44 L84 50 L91 50 L91 44 L98 44 L98 98 Z" fill="#8994a1" stroke="#272e38" stroke-width="2"/>
+  <!-- Red Pennants -->
+  <line x1="32" y1="44" x2="32" y2="24" stroke="#d4a843" stroke-width="2"/>
+  <polygon points="32,24 46,29 32,34" fill="#d43f31"/>
+  <line x1="88" y1="44" x2="88" y2="24" stroke="#d4a843" stroke-width="2"/>
+  <polygon points="88,24 102,29 88,34" fill="#d43f31"/>
+  <!-- Portcullis Gate -->
+  <path d="M46 98 L46 72 A14 14 0 0 1 74 72 L74 98 Z" fill="#231819" stroke="#363e47" stroke-width="2"/>
+  <g stroke="#7c8794" stroke-width="2">
+    <line x1="53" y1="64" x2="53" y2="98"/><line x1="60" y1="60" x2="60" y2="98"/><line x1="67" y1="64" x2="67" y2="98"/>
+    <line x1="46" y1="74" x2="74" y2="74"/><line x1="46" y1="86" x2="74" y2="86"/>
+  </g>
+  <!-- Crossed Swords Crest Above Gate -->
+  <line x1="50" y1="48" x2="70" y2="62" stroke="#eef4fa" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="70" y1="48" x2="50" y2="62" stroke="#eef4fa" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="60" cy="55" r="4" fill="#d4a843"/>
+</svg>

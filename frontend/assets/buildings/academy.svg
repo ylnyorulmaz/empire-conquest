@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Academy">
+  <defs>
+    <radialGradient id="b-acad" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#3c2f6e"/>
+      <stop offset="70%" stop-color="#211a40"/>
+      <stop offset="100%" stop-color="#131024"/>
+    </radialGradient>
+    <linearGradient id="g-acad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fae08c"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-acad)" stroke="url(#g-acad)" stroke-width="3.5"/>
+  <!-- Classical Dome & Pediment -->
+  <path d="M36 44 A24 22 0 0 1 84 44 Z" fill="#635399" stroke="#d4a843" stroke-width="2"/>
+  <circle cx="60" cy="20" r="4" fill="#fae08c"/>
+  <polygon points="18,48 60,30 102,48" fill="#d9cfb8" stroke="#3c344a" stroke-width="2"/>
+  <!-- Marble Columns -->
+  <rect x="24" y="48" width="72" height="6" fill="#c7bba2"/>
+  <g fill="#e8e0cf" stroke="#3c344a" stroke-width="1.5">
+    <rect x="28" y="54" width="10" height="34"/>
+    <rect x="48" y="54" width="10" height="34"/>
+    <rect x="62" y="54" width="10" height="34"/>
+    <rect x="82" y="54" width="10" height="34"/>
+  </g>
+  <!-- Steps -->
+  <rect x="20" y="88" width="80" height="6" rx="1.5" fill="#c7bba2" stroke="#3c344a" stroke-width="1.4"/>
+  <rect x="16" y="94" width="88" height="6" rx="1.5" fill="#b3a68d" stroke="#3c344a" stroke-width="1.4"/>
+  <!-- Glowing Arcane Scroll Emblem -->
+  <circle cx="60" cy="70" r="11" fill="#2d2459" stroke="#fae08c" stroke-width="2"/>
+  <path d="M60 62 L62.5 67.5 L68 70 L62.5 72.5 L60 78 L57.5 72.5 L52 70 L57.5 67.5 Z" fill="#89e2f5"/>
+</svg>

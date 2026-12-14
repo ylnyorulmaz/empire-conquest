@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Moat">
+  <defs>
+    <radialGradient id="b-moat" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#1f4d61"/>
+      <stop offset="70%" stop-color="#162d3d"/>
+      <stop offset="100%" stop-color="#101824"/>
+    </radialGradient>
+    <linearGradient id="g-moat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+    <linearGradient id="water-moat" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3da5d9"/><stop offset="100%" stop-color="#1a5c85"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-moat)" stroke="url(#g-moat)" stroke-width="3.5"/>
+  <!-- Stone Castle Wall Behind Moat -->
+  <path d="M16 68 L16 32 L26 32 L26 38 L36 38 L36 32 L46 32 L46 38 L74 38 L74 32 L84 32 L84 38 L94 38 L94 32 L104 32 L104 68 Z" fill="#8b96a3" stroke="#28313d" stroke-width="2"/>
+  <!-- Drawbridge Archway -->
+  <path d="M46 68 L46 50 A14 14 0 0 1 74 50 L74 68 Z" fill="#1b1c24"/>
+  <!-- Deep Water Moat -->
+  <rect x="12" y="66" width="96" height="38" rx="6" fill="url(#water-moat)" stroke="#123d59" stroke-width="1.8"/>
+  <!-- Rippling Water Waves -->
+  <path d="M18 76 Q30 72 42 76 T66 76 T90 76 T104 76" fill="none" stroke="#9be0ff" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>
+  <path d="M22 92 Q36 88 50 92 T78 92 T102 92" fill="none" stroke="#9be0ff" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+  <!-- Wooden Drawbridge & Chains -->
+  <polygon points="48,66 72,66 78,94 42,94" fill="#875529" stroke="#331d0b" stroke-width="2"/>
+  <line x1="46" y1="54" x2="43" y2="86" stroke="#d4a843" stroke-width="2" stroke-dasharray="3 2"/>
+  <line x1="74" y1="54" x2="77" y2="86" stroke="#d4a843" stroke-width="2" stroke-dasharray="3 2"/>
+</svg>

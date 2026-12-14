@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Watchtower">
+  <defs>
+    <radialGradient id="b-tow" cx="50%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#2c4966"/>
+      <stop offset="70%" stop-color="#1a293d"/>
+      <stop offset="100%" stop-color="#111622"/>
+    </radialGradient>
+    <linearGradient id="g-tow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-tow)" stroke="url(#g-tow)" stroke-width="3.5"/>
+  <!-- Beacon Flame Aura -->
+  <circle cx="60" cy="24" r="16" fill="#ffae3d" opacity="0.22"/>
+  <path d="M54 32 C52 22 57 18 60 12 C63 18 68 22 66 32 Z" fill="#ff9e36"/>
+  <path d="M57 32 C56 26 58 23 60 19 C62 23 64 26 63 32 Z" fill="#fff099"/>
+  <!-- Tall Stone Watchtower -->
+  <path d="M40 98 L45 42 L75 42 L80 98 Z" fill="#9ca7b5" stroke="#28313d" stroke-width="2"/>
+  <!-- Battlement Crown -->
+  <path d="M36 42 L36 30 L44 30 L44 35 L52 35 L52 30 L68 30 L68 35 L76 35 L76 30 L84 30 L84 42 Z" fill="#b4bec9" stroke="#28313d" stroke-width="2"/>
+  <!-- Arrow Slits -->
+  <rect x="58" y="50" width="4" height="12" rx="1.5" fill="#18202b"/>
+  <rect x="58" y="68" width="4" height="12" rx="1.5" fill="#18202b"/>
+  <!-- Base Arch Door -->
+  <path d="M53 98 L53 88 A7 7 0 0 1 67 88 L67 98 Z" fill="#4f331c" stroke="#26170b" stroke-width="1.5"/>
+</svg>
