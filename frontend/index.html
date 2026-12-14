@@ -12,18 +12,57 @@
         <header class="header">
             <div class="logo">
                 <h1>⚔️ Empire Conquest</h1>
-                <span class="subtitle">Medieval Strategy</span>
+                <span class="subtitle">Medieval Strategy · v0.3</span>
             </div>
             <div class="resources-bar" id="resources-bar">
-                <div class="resource"><span class="icon">🌾</span><span id="food">0</span></div>
-                <div class="resource"><span class="icon">🪵</span><span id="wood">0</span></div>
-                <div class="resource"><span class="icon">🪨</span><span id="stone">0</span></div>
-                <div class="resource"><span class="icon">💰</span><span id="gold">0</span></div>
-                <div class="resource"><span class="icon">👥</span><span id="population">0</span>/<span id="max-population">0</span></div>
+                <div class="resource" title="Food (Storage & hourly net rate)">
+                    <span class="icon">🌾</span>
+                    <div class="resource-values">
+                        <span id="food" class="res-amount">0</span>
+                        <span id="food-rate" class="res-rate">+0/h</span>
+                    </div>
+                </div>
+                <div class="resource" title="Wood (Storage & hourly rate)">
+                    <span class="icon">🪵</span>
+                    <div class="resource-values">
+                        <span id="wood" class="res-amount">0</span>
+                        <span id="wood-rate" class="res-rate">+0/h</span>
+                    </div>
+                </div>
+                <div class="resource" title="Stone (Storage & hourly rate)">
+                    <span class="icon">🪨</span>
+                    <div class="resource-values">
+                        <span id="stone" class="res-amount">0</span>
+                        <span id="stone-rate" class="res-rate">+0/h</span>
+                    </div>
+                </div>
+                <div class="resource" title="Gold (Storage & hourly rate)">
+                    <span class="icon">💰</span>
+                    <div class="resource-values">
+                        <span id="gold" class="res-amount">0</span>
+                        <span id="gold-rate" class="res-rate">+0/h</span>
+                    </div>
+                </div>
+                <div class="resource" title="Storage Capacity per resource">
+                    <span class="icon">📦</span>
+                    <div class="resource-values">
+                        <span id="storage-cap" class="res-amount">2K</span>
+                        <span class="res-rate">Cap</span>
+                    </div>
+                </div>
+                <div class="resource" title="Population (Standing + Training + Marching / Farm Capacity)">
+                    <span class="icon">👥</span>
+                    <div class="resource-values">
+                        <span class="res-amount"><span id="population">0</span>/<span id="max-population">0</span></span>
+                        <span class="res-rate">Pop</span>
+                    </div>
+                </div>
             </div>
             <div class="header-actions">
-                <button id="btn-tick" class="btn btn-primary">⏱️ Tick</button>
-                <button id="btn-save" class="btn btn-secondary">💾 Save</button>
+                <button id="btn-research" class="btn btn-secondary" title="Technology Tree">🔬 Research</button>
+                <button id="btn-reports" class="btn btn-secondary" title="Battle & Scout Reports">📜 Reports</button>
+                <button id="btn-tick" class="btn btn-primary" title="Sync & Save (Shortcut: T)">⏱️ Sync</button>
+                <button id="btn-new-game" class="btn btn-secondary" title="Start a Fresh Village">🔄 New</button>
             </div>
         </header>
 
@@ -44,24 +83,52 @@
             <!-- Center: Village Overview -->
             <section class="village-view">
                 <div class="village-header">
-                    <h2 id="village-name">My Village</h2>
+                    <div>
+                        <h2 id="village-name">My Village</h2>
+                        <span class="village-subtitle" id="village-upkeep">Army Upkeep: 0 food/h</span>
+                    </div>
                     <div class="village-coords" id="village-coords">(0, 0)</div>
                 </div>
-                
+
+                <!-- Active Marches (Outbound & Returning) -->
+                <div id="marches-panel" class="queue-panel march-panel hidden">
+                    <h3>🚩 Active Army Marches</h3>
+                    <div id="marches-list" class="queue-list"></div>
+                </div>
+
+                <!-- Active Research -->
+                <div id="active-research-panel" class="queue-panel research-panel hidden">
+                    <h3>🔬 Active Research</h3>
+                    <div id="active-research-list" class="queue-list"></div>
+                </div>
+
+                <!-- Active Constructions -->
+                <div id="active-builds-panel" class="queue-panel hidden">
+                    <h3>🔨 Under Construction</h3>
+                    <div id="active-builds-list" class="queue-list"></div>
+                </div>
+
                 <div class="village-scene" id="village-scene">
                     <div class="building-slots" id="building-slots"></div>
                 </div>
 
                 <!-- Army Summary -->
                 <div class="army-summary">
-                    <h3>⚔️ Army</h3>
+                    <h3>⚔️ Standing Army &amp; Defenses</h3>
                     <div class="army-stats">
-                        <div class="stat"><span class="label">Attack:</span><span id="total-attack">0</span></div>
-                        <div class="stat"><span class="label">Defense:</span><span id="total-defense">0</span></div>
-                        <div class="stat"><span class="label">Loot Cap:</span><span id="total-loot">0</span></div>
-                        <div class="stat"><span class="label">Population:</span><span id="army-pop">0</span></div>
+                        <div class="stat"><span class="label">Attack</span><span id="total-attack">0</span></div>
+                        <div class="stat"><span class="label">Defense</span><span id="total-defense">0</span></div>
+                        <div class="stat"><span class="label">Loot Cap</span><span id="total-loot">0</span></div>
+                        <div class="stat"><span class="label">Standing</span><span id="army-pop">0</span></div>
                     </div>
+                    <div id="tech-bonuses-bar" class="tech-bonuses-bar"></div>
                     <div id="army-units" class="army-units"></div>
+                </div>
+
+                <!-- Training Queue -->
+                <div id="training-queue-panel" class="queue-panel hidden">
+                    <h3>⏳ Training Queue</h3>
+                    <div id="training-queue-list" class="queue-list"></div>
                 </div>
             </section>
 
@@ -69,28 +136,34 @@
             <aside class="sidebar sidebar-units">
                 <h2>🎯 Train Units</h2>
                 <div id="units-list" class="units-list"></div>
-                
+
                 <hr class="divider">
-                
-                <h2>🌍 World Map</h2>
-                <button id="btn-map" class="btn btn-full">View Map</button>
-                
+
+                <h2>🌍 World Map &amp; Espionage</h2>
+                <button id="btn-map" class="btn btn-primary btn-full">🗺️ Open World Map</button>
+
                 <hr class="divider">
-                
-                <h2>⚔️ Attack</h2>
+
+                <h2>⚔️ Quick Dispatch</h2>
                 <div class="attack-form">
-                    <input type="text" id="attack-target" placeholder="Target village name or coords" class="input">
-                    <button id="btn-attack" class="btn btn-danger btn-full">Launch Attack</button>
+                    <select id="attack-target-select" class="input">
+                        <option value="">Select target from map...</option>
+                    </select>
+                    <input type="text" id="attack-target" placeholder="Or enter village name / coords" class="input">
+                    <div class="dispatch-quick-btns">
+                        <button id="btn-scout" class="btn btn-secondary">👁️ Scout</button>
+                        <button id="btn-attack" class="btn btn-danger">⚔️ Raid</button>
+                    </div>
                 </div>
             </aside>
         </main>
 
         <!-- Modals -->
         <div id="modal-map" class="modal hidden">
-            <div class="modal-content">
+            <div class="modal-content modal-wide">
                 <div class="modal-header">
-                    <h2>🌍 World Map</h2>
-                    <button class="modal-close" id="close-map">&times;</button>
+                    <h2>🌍 World Map — Persistent NPC Villages</h2>
+                    <button class="modal-close" id="close-map" aria-label="Close">&times;</button>
                 </div>
                 <div id="map-content"></div>
             </div>
@@ -100,19 +173,43 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 id="modal-building-title">Building Details</h2>
-                    <button class="modal-close" id="close-building">&times;</button>
+                    <button class="modal-close" id="close-building" aria-label="Close">&times;</button>
                 </div>
                 <div id="modal-building-content"></div>
             </div>
         </div>
 
-        <div id="modal-attack-result" class="modal hidden">
+        <div id="modal-research" class="modal hidden">
+            <div class="modal-content modal-wide">
+                <div class="modal-header">
+                    <h2>🔬 Technology Research</h2>
+                    <button class="modal-close" id="close-research" aria-label="Close">&times;</button>
+                </div>
+                <div id="research-content"></div>
+            </div>
+        </div>
+
+        <div id="modal-dispatch" class="modal hidden">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2>⚔️ Battle Result</h2>
-                    <button class="modal-close" id="close-attack-result">&times;</button>
+                    <h2 id="modal-dispatch-title">⚔️ Dispatch Army</h2>
+                    <button class="modal-close" id="close-dispatch" aria-label="Close">&times;</button>
                 </div>
-                <div id="attack-result-content"></div>
+                <div id="dispatch-content"></div>
+            </div>
+        </div>
+
+        <div id="modal-reports" class="modal hidden">
+            <div class="modal-content modal-wide">
+                <div class="modal-header">
+                    <h2>📜 Reports — Battles &amp; Espionage</h2>
+                    <button class="modal-close" id="close-reports" aria-label="Close">&times;</button>
+                </div>
+                <div class="modal-tabs">
+                    <button class="tab-btn active" data-report-tab="battles">⚔️ Battles</button>
+                    <button class="tab-btn" data-report-tab="scouts">👁️ Espionage</button>
+                </div>
+                <div id="reports-content"></div>
             </div>
         </div>
 
