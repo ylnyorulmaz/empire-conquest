@@ -728,18 +728,20 @@ function renderArmy() {
             const div = document.createElement('div');
             div.className = 'army-unit';
 
+            const avatar = createUnitAvatar(utype, 'sm');
+
             const countSpan = document.createElement('span');
             countSpan.className = 'unit-count';
             countSpan.textContent = unit.count;
 
             const nameSpan = document.createElement('span');
-            nameSpan.textContent = `${getUnitIcon(utype)} ${formatUnitName(utype)}`;
+            nameSpan.textContent = formatUnitName(utype);
 
             const statSpan = document.createElement('span');
             statSpan.style.cssText = 'color: var(--text-muted); font-size: 0.72rem;';
             statSpan.textContent = `Atk ${unit.total_attack} · Def ${unit.total_defense}`;
 
-            div.append(countSpan, nameSpan, statSpan);
+            div.append(avatar, countSpan, nameSpan, statSpan);
             elements.armyUnits.appendChild(div);
         }
     });
@@ -773,8 +775,12 @@ function renderTrainingQueue() {
         const header = document.createElement('div');
         header.className = 'queue-item-header';
 
+        const titleWrap = document.createElement('div');
+        titleWrap.style.cssText = 'display:flex; align-items:center; gap:0.45rem;';
+        titleWrap.appendChild(createUnitAvatar(order.unit_type, 'sm'));
         const title = document.createElement('strong');
-        title.textContent = `${getUnitIcon(order.unit_type)} ${order.remaining_count}× ${formatUnitName(order.unit_type)} (${order.completed_count}/${order.count} done)`;
+        title.textContent = `${order.remaining_count}× ${formatUnitName(order.unit_type)} (${order.completed_count}/${order.count} done)`;
+        titleWrap.appendChild(title);
 
         const meta = document.createElement('div');
         meta.className = 'queue-item-meta';
@@ -792,7 +798,7 @@ function renderTrainingQueue() {
         cancelBtn.addEventListener('click', () => cancelTraining(order.order_id));
 
         meta.append(nextLabel, cancelBtn);
-        header.append(title, meta);
+        header.append(titleWrap, meta);
 
         const totalDur = Math.max(1, order.finish_time - order.started_at);
         const pct = Math.min(100, Math.max(0, ((nowSec - order.started_at) / totalDur) * 100));
@@ -870,17 +876,27 @@ function renderUnits() {
         const header = document.createElement('div');
         header.className = 'unit-header';
 
-        const h3 = document.createElement('h3');
-        h3.textContent = `${getUnitIcon(utype)} ${formatUnitName(utype)}`;
+        const headerMain = document.createElement('div');
+        headerMain.className = 'unit-header-main';
+        headerMain.appendChild(createUnitAvatar(utype, 'lg'));
 
-        const timeBadge = document.createElement('span');
-        timeBadge.className = 'unit-time';
-        timeBadge.textContent = `⏱️ ${formatTime(getEffectiveTrainingTime(utype))}`;
-        header.append(h3, timeBadge);
+        const headerText = document.createElement('div');
+        headerText.className = 'unit-header-text';
+
+        const h3 = document.createElement('h3');
+        h3.textContent = formatUnitName(utype);
 
         const note = document.createElement('div');
         note.className = 'unit-counter-note';
         note.textContent = defn.counter_note || '';
+
+        headerText.append(h3, note);
+        headerMain.appendChild(headerText);
+
+        const timeBadge = document.createElement('span');
+        timeBadge.className = 'unit-time';
+        timeBadge.textContent = `⏱️ ${formatTime(getEffectiveTrainingTime(utype))}`;
+        header.append(headerMain, timeBadge);
 
         const costs = document.createElement('div');
         costs.className = 'unit-costs';
@@ -957,7 +973,7 @@ function renderUnits() {
         });
 
         controls.append(qtyInput, preset5, presetMax, trainBtn);
-        card.append(header, note, costs, stats, controls, reasonDiv);
+        card.append(header, costs, stats, controls, reasonDiv);
         updateCardState();
         elements.unitsList.appendChild(card);
     });
@@ -1235,7 +1251,11 @@ function openDispatchModal(targetVillage) {
         row.className = 'dispatch-unit-row';
 
         const left = document.createElement('div');
-        left.innerHTML = `<strong>${getUnitIcon(utype)} ${formatUnitName(utype)}</strong> <span style="color:var(--text-muted); font-size:0.76rem;">(avail: ${unit.count} · speed ${unit.speed}/m)</span>`;
+        left.style.cssText = 'display:flex; align-items:center; gap:0.6rem;';
+        left.appendChild(createUnitAvatar(utype, 'md'));
+        const leftText = document.createElement('div');
+        leftText.innerHTML = `<strong>${escapeHtml(formatUnitName(utype))}</strong><br><span style="color:var(--text-muted); font-size:0.75rem;">avail: ${unit.count} · speed ${unit.speed}/m</span>`;
+        left.appendChild(leftText);
 
         const right = document.createElement('div');
         right.style.cssText = 'display:flex; align-items:center; gap:0.4rem;';
@@ -1881,6 +1901,19 @@ function getBuildingIcon(btype) {
         [BuildingType.MOAT]: '🌊',
     };
     return icons[btype] || '🏗️';
+}
+
+function getUnitImagePath(utype) {
+    return `assets/units/${utype}.svg`;
+}
+
+function createUnitAvatar(utype, size = 'md') {
+    const img = document.createElement('img');
+    img.src = getUnitImagePath(utype);
+    img.alt = formatUnitName(utype);
+    img.className = `unit-avatar unit-avatar-${size}`;
+    img.loading = 'lazy';
+    return img;
 }
 
 function getUnitIcon(utype) {

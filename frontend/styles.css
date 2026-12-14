@@ -595,11 +595,56 @@ body {
     border-color: var(--accent-red);
 }
 
+.unit-avatar {
+    display: inline-block;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.unit-avatar-lg {
+    width: 48px;
+    height: 48px;
+}
+
+.unit-avatar-md {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+}
+
+.unit-avatar-sm {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+}
+
+.unit-card:hover .unit-avatar-lg {
+    transform: scale(1.06);
+    box-shadow: 0 4px 12px rgba(212, 168, 67, 0.35);
+}
+
+.unit-header-main {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.unit-header-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
 .unit-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.35rem;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
 }
 
 .unit-card h3 {

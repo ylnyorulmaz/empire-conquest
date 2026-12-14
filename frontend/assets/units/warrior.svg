@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Warrior">
+  <defs>
+    <radialGradient id="bg-warrior" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#58242a"/>
+      <stop offset="65%" stop-color="#301822"/>
+      <stop offset="100%" stop-color="#191019"/>
+    </radialGradient>
+    <linearGradient id="gold-frame-warrior" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/>
+      <stop offset="50%" stop-color="#c99a36"/>
+      <stop offset="100%" stop-color="#8c661c"/>
+    </linearGradient>
+    <linearGradient id="steel-warrior" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2f6fa"/>
+      <stop offset="50%" stop-color="#9caab8"/>
+      <stop offset="100%" stop-color="#4e5a66"/>
+    </linearGradient>
+    <linearGradient id="crimson-shield" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d44234"/>
+      <stop offset="100%" stop-color="#7c1c18"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#bg-warrior)" stroke="url(#gold-frame-warrior)" stroke-width="3.5"/>
+  <rect x="9" y="9" width="102" height="102" rx="14" fill="none" stroke="#d4a843" stroke-opacity="0.28" stroke-width="1.2"/>
+
+  <!-- Raised Broadsword (Right) -->
+  <g transform="rotate(24 84 46)">
+    <path d="M84 12 L90 22 L89 66 L79 66 L78 22 Z" fill="url(#steel-warrior)" stroke="#1e242b" stroke-width="1.5"/>
+    <line x1="84" y1="18" x2="84" y2="64" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.4"/>
+    <rect x="72" y="65" width="24" height="5" rx="2" fill="url(#gold-frame-warrior)" stroke="#3d2809" stroke-width="1.2"/>
+    <rect x="81" y="70" width="6" height="14" rx="1.5" fill="#4b2c1a"/>
+    <circle cx="84" cy="86" r="4" fill="url(#gold-frame-warrior)" stroke="#3d2809" stroke-width="1.2"/>
+  </g>
+
+  <!-- Shoulders & Chainmail / Surcoat -->
+  <path d="M22 106 C25 77 38 67 58 67 C78 67 91 77 94 106 Z" fill="#6f2222" stroke="#1e0d10" stroke-width="2"/>
+  <!-- Steel Pauldrons -->
+  <path d="M26 78 Q36 66 48 73 L44 86 Q32 88 26 78 Z" fill="url(#steel-warrior)" stroke="#232b33" stroke-width="1.6"/>
+  <path d="M90 78 Q80 66 68 73 L72 86 Q84 88 90 78 Z" fill="url(#steel-warrior)" stroke="#232b33" stroke-width="1.6"/>
+
+  <!-- Viking/Medieval Nasal Helmet -->
+  <path d="M40 52 C40 30 48 22 58 22 C68 22 76 30 76 52 Z" fill="url(#steel-warrior)" stroke="#232b33" stroke-width="2"/>
+  <!-- Helmet Rim & Nasal Guard -->
+  <path d="M38 48 Q58 53 78 48 L77 53 Q58 58 39 53 Z" fill="url(#gold-frame-warrior)" stroke="#3b2609" stroke-width="1.2"/>
+  <rect x="55.5" y="45" width="5" height="16" rx="1.5" fill="url(#steel-warrior)" stroke="#232b33" stroke-width="1.2"/>
+  <!-- Face Under Helmet -->
+  <path d="M44 53 L72 53 L69 65 Q58 70 47 65 Z" fill="#d9aa82"/>
+  <circle cx="51" cy="56" r="1.7" fill="#1e1512"/>
+  <circle cx="65" cy="56" r="1.7" fill="#1e1512"/>
+  <rect x="55.5" y="46" width="5" height="15" rx="1.5" fill="url(#steel-warrior)" stroke="#232b33" stroke-width="1.2"/>
+
+  <!-- Heater Shield (Front Left) -->
+  <path d="M24 68 L56 68 L56 85 C56 97 40 106 40 106 C40 106 24 97 24 85 Z" fill="url(#crimson-shield)" stroke="url(#gold-frame-warrior)" stroke-width="3"/>
+  <!-- Shield Cross Emblem -->
+  <line x1="40" y1="71" x2="40" y2="101" stroke="#f2d27a" stroke-width="3"/>
+  <line x1="27" y1="82" x2="53" y2="82" stroke="#f2d27a" stroke-width="3"/>
+  <circle cx="40" cy="82" r="4" fill="url(#steel-warrior)" stroke="#3b2609" stroke-width="1.2"/>
+</svg>
