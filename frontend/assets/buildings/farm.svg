@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Farm">
+  <defs>
+    <radialGradient id="b-farm" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#4e5826"/>
+      <stop offset="70%" stop-color="#273119"/>
+      <stop offset="100%" stop-color="#151b12"/>
+    </radialGradient>
+    <linearGradient id="g-farm" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-farm)" stroke="url(#g-farm)" stroke-width="3.5"/>
+  <circle cx="88" cy="28" r="10" fill="#f5d57a" opacity="0.75"/>
+  <path d="M12 88 Q60 72 108 88 L108 108 L12 108 Z" fill="#5b6e29"/>
+  <path d="M16 96 Q60 84 104 96 L104 108 L16 108 Z" fill="#8b6f2a" opacity="0.65"/>
+  <!-- Windmill Tower -->
+  <path d="M48 84 L53 42 L67 42 L72 84 Z" fill="#d9c6a3" stroke="#473620" stroke-width="2"/>
+  <path d="M50 44 L60 30 L70 44 Z" fill="#9c3a2a" stroke="#471d14" stroke-width="1.8"/>
+  <rect x="56" y="68" width="8" height="16" rx="4" fill="#4f331c"/>
+  <!-- Windmill Blades -->
+  <g stroke="#f0d9a3" stroke-width="2.5" stroke-linecap="round">
+    <line x1="60" y1="46" x2="34" y2="24"/><line x1="60" y1="46" x2="86" y2="24"/>
+    <line x1="60" y1="46" x2="34" y2="68"/><line x1="60" y1="46" x2="86" y2="68"/>
+  </g>
+  <polygon points="36,26 48,36 43,41 31,31" fill="#e8c77b" opacity="0.85"/>
+  <polygon points="84,26 72,36 77,41 89,31" fill="#e8c77b" opacity="0.85"/>
+  <polygon points="36,66 48,56 43,51 31,61" fill="#e8c77b" opacity="0.85"/>
+  <polygon points="84,66 72,56 77,51 89,61" fill="#e8c77b" opacity="0.85"/>
+  <circle cx="60" cy="46" r="4" fill="url(#g-farm)" stroke="#3d270a" stroke-width="1.3"/>
+  <!-- Wheat Sheaves -->
+  <g stroke="#f2c85b" stroke-width="2.4" stroke-linecap="round">
+    <path d="M26 98 Q24 85 20 77"/><path d="M31 99 Q30 86 28 76"/><path d="M36 98 Q36 86 38 78"/>
+    <path d="M84 98 Q84 86 82 78"/><path d="M89 99 Q90 86 92 76"/><path d="M94 98 Q96 85 100 77"/>
+  </g>
+</svg>

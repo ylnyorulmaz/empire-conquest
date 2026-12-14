@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Stable">
+  <defs>
+    <radialGradient id="b-stab" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#4e3069"/>
+      <stop offset="70%" stop-color="#2a1b3d"/>
+      <stop offset="100%" stop-color="#151020"/>
+    </radialGradient>
+    <linearGradient id="g-stab" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-stab)" stroke="url(#g-stab)" stroke-width="3.5"/>
+  <!-- Timber Barn Roof -->
+  <polygon points="16,52 60,22 104,52" fill="#7d3b22" stroke="#30150b" stroke-width="2.2"/>
+  <rect x="24" y="52" width="72" height="46" fill="#6b4425" stroke="#2c1a0c" stroke-width="2"/>
+  <!-- Stall Archway -->
+  <path d="M36 98 L36 66 A24 24 0 0 1 84 66 L84 98 Z" fill="#1e1522" stroke="#d4a843" stroke-width="2"/>
+  <!-- Armored Warhorse Silhouette -->
+  <path d="M46 96 C46 78 51 64 56 54 L52 46 L61 48 L67 44 L67 52 C74 56 79 65 77 73 C73 75 68 74 66 72 C66 80 71 86 73 96 Z" fill="#c79e6e" stroke="#2c1a0c" stroke-width="1.8"/>
+  <!-- Golden Horse Armor Caparison -->
+  <path d="M56 53 L68 54 L76 66 L68 70 L56 62 Z" fill="#d4a843" opacity="0.9"/>
+  <circle cx="65" cy="57" r="2" fill="#18121c"/>
+  <!-- Golden Horseshoe Crest -->
+  <path d="M53 33 A7 7 0 1 0 67 33" fill="none" stroke="#f5d57a" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Warehouse">
+  <defs>
+    <radialGradient id="b-ware" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#4e3b2e"/>
+      <stop offset="70%" stop-color="#2b211d"/>
+      <stop offset="100%" stop-color="#171314"/>
+    </radialGradient>
+    <linearGradient id="g-ware" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-ware)" stroke="url(#g-ware)" stroke-width="3.5"/>
+  <!-- Vaulted Stone & Timber Granary -->
+  <rect x="24" y="52" width="72" height="46" rx="3" fill="#9a8b78" stroke="#302922" stroke-width="2"/>
+  <polygon points="18,54 60,24 102,54" fill="#873a29" stroke="#38160d" stroke-width="2.2"/>
+  <!-- Timber Framing -->
+  <line x1="24" y1="74" x2="96" y2="74" stroke="#4d321c" stroke-width="3"/>
+  <line x1="42" y1="52" x2="42" y2="98" stroke="#4d321c" stroke-width="3"/>
+  <line x1="78" y1="52" x2="78" y2="98" stroke="#4d321c" stroke-width="3"/>
+  <!-- Double Iron-Bound Door -->
+  <rect x="48" y="64" width="24" height="34" rx="2" fill="#5e3a1e" stroke="#29170a" stroke-width="2"/>
+  <line x1="60" y1="64" x2="60" y2="98" stroke="#29170a" stroke-width="2"/>
+  <circle cx="56" cy="82" r="2.2" fill="#f2d27a"/>
+  <circle cx="64" cy="82" r="2.2" fill="#f2d27a"/>
+  <!-- Barrels & Crate -->
+  <rect x="20" y="82" width="16" height="18" rx="3" fill="#a86d36" stroke="#3b220d" stroke-width="1.6"/>
+  <line x1="20" y1="88" x2="36" y2="88" stroke="#454e59" stroke-width="2"/>
+  <line x1="20" y1="94" x2="36" y2="94" stroke="#454e59" stroke-width="2"/>
+  <rect x="84" y="84" width="16" height="16" rx="2" fill="#b88446" stroke="#3b220d" stroke-width="1.6"/>
+</svg>

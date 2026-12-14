@@ -3,118 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Empire Conquest - Medieval Strategy Game</title>
+    <title>Empire Conquest — Medieval Strategy</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div id="app">
-        <!-- Header -->
+        <!-- Sticky Top Command Header -->
         <header class="header">
             <div class="logo">
-                <h1>⚔️ Empire Conquest</h1>
-                <span class="subtitle">Medieval Strategy · v0.3</span>
+                <div class="logo-crest" aria-hidden="true">⚔️</div>
+                <div>
+                    <h1>Empire Conquest</h1>
+                    <span class="subtitle">Medieval War Room · v0.3</span>
+                </div>
             </div>
+
             <div class="resources-bar" id="resources-bar">
-                <div class="resource" title="Food (Storage & hourly net rate)">
+                <div class="resource" id="res-box-food" title="Food stockpile & hourly net production">
                     <span class="icon">🌾</span>
-                    <div class="resource-values">
-                        <span id="food" class="res-amount">0</span>
-                        <span id="food-rate" class="res-rate">+0/h</span>
+                    <div class="resource-body">
+                        <div class="resource-top">
+                            <span id="food" class="res-amount">0</span>
+                            <span id="food-rate" class="res-rate">+0/h</span>
+                        </div>
+                        <div class="res-fill-track"><div id="food-fill" class="res-fill"></div></div>
                     </div>
                 </div>
-                <div class="resource" title="Wood (Storage & hourly rate)">
+                <div class="resource" id="res-box-wood" title="Wood stockpile & hourly production">
                     <span class="icon">🪵</span>
-                    <div class="resource-values">
-                        <span id="wood" class="res-amount">0</span>
-                        <span id="wood-rate" class="res-rate">+0/h</span>
+                    <div class="resource-body">
+                        <div class="resource-top">
+                            <span id="wood" class="res-amount">0</span>
+                            <span id="wood-rate" class="res-rate">+0/h</span>
+                        </div>
+                        <div class="res-fill-track"><div id="wood-fill" class="res-fill"></div></div>
                     </div>
                 </div>
-                <div class="resource" title="Stone (Storage & hourly rate)">
+                <div class="resource" id="res-box-stone" title="Stone stockpile & hourly production">
                     <span class="icon">🪨</span>
-                    <div class="resource-values">
-                        <span id="stone" class="res-amount">0</span>
-                        <span id="stone-rate" class="res-rate">+0/h</span>
+                    <div class="resource-body">
+                        <div class="resource-top">
+                            <span id="stone" class="res-amount">0</span>
+                            <span id="stone-rate" class="res-rate">+0/h</span>
+                        </div>
+                        <div class="res-fill-track"><div id="stone-fill" class="res-fill"></div></div>
                     </div>
                 </div>
-                <div class="resource" title="Gold (Storage & hourly rate)">
+                <div class="resource" id="res-box-gold" title="Gold stockpile & hourly production">
                     <span class="icon">💰</span>
-                    <div class="resource-values">
-                        <span id="gold" class="res-amount">0</span>
-                        <span id="gold-rate" class="res-rate">+0/h</span>
+                    <div class="resource-body">
+                        <div class="resource-top">
+                            <span id="gold" class="res-amount">0</span>
+                            <span id="gold-rate" class="res-rate">+0/h</span>
+                        </div>
+                        <div class="res-fill-track"><div id="gold-fill" class="res-fill"></div></div>
                     </div>
                 </div>
-                <div class="resource" title="Storage Capacity per resource">
+                <div class="resource resource-compact" title="Warehouse storage cap per resource">
                     <span class="icon">📦</span>
                     <div class="resource-values">
                         <span id="storage-cap" class="res-amount">2K</span>
-                        <span class="res-rate">Cap</span>
+                        <span class="res-rate muted">Cap</span>
                     </div>
                 </div>
-                <div class="resource" title="Population (Standing + Training + Marching / Farm Capacity)">
+                <div class="resource resource-compact" title="Population (Standing + Training + Marching / Farm Capacity)">
                     <span class="icon">👥</span>
-                    <div class="resource-values">
-                        <span class="res-amount"><span id="population">0</span>/<span id="max-population">0</span></span>
-                        <span class="res-rate">Pop</span>
+                    <div class="resource-body">
+                        <div class="resource-top">
+                            <span class="res-amount"><span id="population">0</span>/<span id="max-population">0</span></span>
+                        </div>
+                        <div class="res-fill-track"><div id="pop-fill" class="res-fill pop"></div></div>
                     </div>
                 </div>
             </div>
+
             <div class="header-actions">
-                <button id="btn-research" class="btn btn-secondary" title="Technology Tree">🔬 Research</button>
-                <button id="btn-reports" class="btn btn-secondary" title="Battle & Scout Reports">📜 Reports</button>
+                <button id="btn-map-top" class="btn btn-secondary" title="Open World Map (Shortcut: M)">🗺️ Map</button>
+                <button id="btn-research" class="btn btn-secondary" title="Technology Tree (Shortcut: R)">
+                    🔬 Research <span id="research-dot" class="live-dot hidden"></span>
+                </button>
+                <button id="btn-reports" class="btn btn-secondary" title="Battle & Scout Reports (Shortcut: L)">
+                    📜 Reports <span id="reports-badge" class="nav-badge hidden">0</span>
+                </button>
                 <button id="btn-tick" class="btn btn-primary" title="Sync & Save (Shortcut: T)">⏱️ Sync</button>
-                <button id="btn-new-game" class="btn btn-secondary" title="Start a Fresh Village">🔄 New</button>
+                <button id="btn-help" class="btn btn-icon" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">?</button>
+                <button id="btn-new-game" class="btn btn-icon" title="Start a Fresh Village" aria-label="New Game">🔄</button>
             </div>
         </header>
 
-        <!-- Main Content -->
+        <!-- Main 3-Column Command Deck -->
         <main class="main">
             <!-- Left Sidebar: Buildings -->
             <aside class="sidebar sidebar-buildings">
-                <h2>🏗️ Buildings</h2>
+                <div class="sidebar-header">
+                    <h2>🏗️ Buildings</h2>
+                    <span class="sidebar-hint" id="buildings-ready-hint"></span>
+                </div>
                 <div class="building-categories">
-                    <button class="category-btn active" data-category="resource">🌾 Resource</button>
-                    <button class="category-btn" data-category="military">⚔️ Military</button>
-                    <button class="category-btn" data-category="upgrade">⚒️ Upgrade</button>
-                    <button class="category-btn" data-category="defense">🛡️ Defense</button>
+                    <button class="category-btn active" data-category="resource">
+                        <span>🌾 Resource</span>
+                        <span class="cat-badge hidden" data-cat-badge="resource">0</span>
+                    </button>
+                    <button class="category-btn" data-category="military">
+                        <span>⚔️ Military</span>
+                        <span class="cat-badge hidden" data-cat-badge="military">0</span>
+                    </button>
+                    <button class="category-btn" data-category="upgrade">
+                        <span>⚒️ Upgrade</span>
+                        <span class="cat-badge hidden" data-cat-badge="upgrade">0</span>
+                    </button>
+                    <button class="category-btn" data-category="defense">
+                        <span>🛡️ Defense</span>
+                        <span class="cat-badge hidden" data-cat-badge="defense">0</span>
+                    </button>
                 </div>
                 <div id="buildings-list" class="buildings-list"></div>
             </aside>
 
-            <!-- Center: Village Overview -->
+            <!-- Center: Village War Room -->
             <section class="village-view">
                 <div class="village-header">
                     <div>
                         <h2 id="village-name">My Village</h2>
                         <span class="village-subtitle" id="village-upkeep">Army Upkeep: 0 food/h</span>
                     </div>
-                    <div class="village-coords" id="village-coords">(0, 0)</div>
+                    <div class="village-header-right">
+                        <div class="village-coords" id="village-coords">(0, 0)</div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Kingdom Advisor Banner -->
+                <div id="advisor-banner" class="advisor-banner hidden">
+                    <div class="advisor-icon">👑</div>
+                    <div class="advisor-text">
+                        <strong id="advisor-title">Royal Advisor</strong>
+                        <p id="advisor-desc"></p>
+                    </div>
+                    <div class="advisor-actions">
+                        <button id="advisor-cta" class="btn btn-primary btn-sm">Go</button>
+                        <button id="advisor-dismiss" class="btn-ghost-close" title="Dismiss advisor" aria-label="Dismiss">&times;</button>
+                    </div>
                 </div>
 
                 <!-- Active Marches (Outbound & Returning) -->
                 <div id="marches-panel" class="queue-panel march-panel hidden">
-                    <h3>🚩 Active Army Marches</h3>
+                    <div class="queue-panel-head">
+                        <h3>🚩 Active Army Marches</h3>
+                        <span class="queue-count" id="marches-count"></span>
+                    </div>
                     <div id="marches-list" class="queue-list"></div>
                 </div>
 
                 <!-- Active Research -->
                 <div id="active-research-panel" class="queue-panel research-panel hidden">
-                    <h3>🔬 Active Research</h3>
+                    <div class="queue-panel-head">
+                        <h3>🔬 Active Research</h3>
+                    </div>
                     <div id="active-research-list" class="queue-list"></div>
                 </div>
 
                 <!-- Active Constructions -->
-                <div id="active-builds-panel" class="queue-panel hidden">
-                    <h3>🔨 Under Construction</h3>
+                <div id="active-builds-panel" class="queue-panel build-panel hidden">
+                    <div class="queue-panel-head">
+                        <h3>🔨 Under Construction</h3>
+                    </div>
                     <div id="active-builds-list" class="queue-list"></div>
                 </div>
 
+                <!-- Settlement Map Grid -->
                 <div class="village-scene" id="village-scene">
+                    <div class="scene-label-bar">
+                        <span>🏰 Settlement Overview</span>
+                        <span class="scene-legend">
+                            <span class="legend-dot ready"></span> Upgrade Ready
+                            <span class="legend-dot building"></span> Constructing
+                        </span>
+                    </div>
                     <div class="building-slots" id="building-slots"></div>
                 </div>
 
-                <!-- Army Summary -->
+                <!-- Standing Army & Defenses -->
                 <div class="army-summary">
-                    <h3>⚔️ Standing Army &amp; Defenses</h3>
+                    <div class="army-summary-head">
+                        <h3>⚔️ Standing Army &amp; Defenses</h3>
+                        <button id="btn-map-inline" class="btn btn-danger btn-sm">🗺️ Plan Raid</button>
+                    </div>
                     <div class="army-stats">
                         <div class="stat"><span class="label">Attack</span><span id="total-attack">0</span></div>
                         <div class="stat"><span class="label">Defense</span><span id="total-defense">0</span></div>
@@ -127,20 +200,25 @@
 
                 <!-- Training Queue -->
                 <div id="training-queue-panel" class="queue-panel hidden">
-                    <h3>⏳ Training Queue</h3>
+                    <div class="queue-panel-head">
+                        <h3>⏳ Training Queue</h3>
+                    </div>
                     <div id="training-queue-list" class="queue-list"></div>
                 </div>
             </section>
 
-            <!-- Right Sidebar: Units & Actions -->
+            <!-- Right Sidebar: Recruitment & Quick Dispatch -->
             <aside class="sidebar sidebar-units">
-                <h2>🎯 Train Units</h2>
+                <div class="sidebar-header">
+                    <h2>🎯 Recruit Troops</h2>
+                    <span class="sidebar-hint">Counter System</span>
+                </div>
                 <div id="units-list" class="units-list"></div>
 
                 <hr class="divider">
 
                 <h2>🌍 World Map &amp; Espionage</h2>
-                <button id="btn-map" class="btn btn-primary btn-full">🗺️ Open World Map</button>
+                <button id="btn-map" class="btn btn-primary btn-full">🗺️ Open Tactical World Map</button>
 
                 <hr class="divider">
 
@@ -158,18 +236,19 @@
             </aside>
         </main>
 
-        <!-- Modals -->
-        <div id="modal-map" class="modal hidden">
-            <div class="modal-content modal-wide">
+        <!-- World Map Modal (Interactive 2D Radar + Target List) -->
+        <div id="modal-map" class="modal hidden" role="dialog" aria-modal="true">
+            <div class="modal-content modal-xl">
                 <div class="modal-header">
-                    <h2>🌍 World Map — Persistent NPC Villages</h2>
+                    <h2>🌍 Tactical World Map</h2>
                     <button class="modal-close" id="close-map" aria-label="Close">&times;</button>
                 </div>
                 <div id="map-content"></div>
             </div>
         </div>
 
-        <div id="modal-building" class="modal hidden">
+        <!-- Building Details Modal -->
+        <div id="modal-building" class="modal hidden" role="dialog" aria-modal="true">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 id="modal-building-title">Building Details</h2>
@@ -179,18 +258,20 @@
             </div>
         </div>
 
-        <div id="modal-research" class="modal hidden">
+        <!-- Research Tree Modal -->
+        <div id="modal-research" class="modal hidden" role="dialog" aria-modal="true">
             <div class="modal-content modal-wide">
                 <div class="modal-header">
-                    <h2>🔬 Technology Research</h2>
+                    <h2>🔬 Royal Academy — Technology Tree</h2>
                     <button class="modal-close" id="close-research" aria-label="Close">&times;</button>
                 </div>
                 <div id="research-content"></div>
             </div>
         </div>
 
-        <div id="modal-dispatch" class="modal hidden">
-            <div class="modal-content">
+        <!-- Army Dispatch Modal -->
+        <div id="modal-dispatch" class="modal hidden" role="dialog" aria-modal="true">
+            <div class="modal-content modal-wide">
                 <div class="modal-header">
                     <h2 id="modal-dispatch-title">⚔️ Dispatch Army</h2>
                     <button class="modal-close" id="close-dispatch" aria-label="Close">&times;</button>
@@ -199,10 +280,11 @@
             </div>
         </div>
 
-        <div id="modal-reports" class="modal hidden">
+        <!-- Battle & Scout Reports Modal -->
+        <div id="modal-reports" class="modal hidden" role="dialog" aria-modal="true">
             <div class="modal-content modal-wide">
                 <div class="modal-header">
-                    <h2>📜 Reports — Battles &amp; Espionage</h2>
+                    <h2>📜 War Chronicles — Battles &amp; Espionage</h2>
                     <button class="modal-close" id="close-reports" aria-label="Close">&times;</button>
                 </div>
                 <div class="modal-tabs">
@@ -213,8 +295,41 @@
             </div>
         </div>
 
-        <!-- Notifications -->
-        <div id="notifications" class="notifications"></div>
+        <!-- Keyboard Shortcuts & Combat Guide Modal -->
+        <div id="modal-help" class="modal hidden" role="dialog" aria-modal="true">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>⌨️ Shortcuts &amp; Combat Guide</h2>
+                    <button class="modal-close" id="close-help" aria-label="Close">&times;</button>
+                </div>
+                <div class="help-grid">
+                    <div class="modal-box">
+                        <h4 style="color: var(--accent-gold); margin-bottom: 0.5rem;">Keyboard Shortcuts</h4>
+                        <div class="shortcut-list">
+                            <div><kbd>M</kbd> Open World Map</div>
+                            <div><kbd>R</kbd> Open Research Tree</div>
+                            <div><kbd>L</kbd> Open Battle &amp; Scout Reports</div>
+                            <div><kbd>T</kbd> Sync &amp; Save Village</div>
+                            <div><kbd>?</kbd> Toggle This Guide</div>
+                            <div><kbd>Esc</kbd> Close Active Modal</div>
+                        </div>
+                    </div>
+                    <div class="modal-box">
+                        <h4 style="color: var(--accent-gold); margin-bottom: 0.5rem;">Tactical Counter Triangle</h4>
+                        <div class="effects-grid">
+                            <div>🛡️ <strong>Pikeman</strong> → <strong>+60%</strong> vs Knights</div>
+                            <div>🤺 <strong>Knight</strong> → <strong>+50%</strong> vs Archers (fastest combat)</div>
+                            <div>🏹 <strong>Archer</strong> → <strong>+35%</strong> vs Infantry · Opening Volley · Ignores Moat</div>
+                            <div>⚔️ <strong>Warrior</strong> → <strong>+25%</strong> vs Archers in melee</div>
+                            <div>👁️ <strong>Scout</strong> → Reveals enemy garrisons, Towers &amp; Moats</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="notifications" class="notifications" aria-live="polite"></div>
     </div>
 
     <script src="app.js"></script>

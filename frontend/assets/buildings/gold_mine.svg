@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Gold Mine">
+  <defs>
+    <radialGradient id="b-gold" cx="50%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#5a4520"/>
+      <stop offset="70%" stop-color="#2d2216"/>
+      <stop offset="100%" stop-color="#171310"/>
+    </radialGradient>
+    <linearGradient id="g-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fae08c"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-gold)" stroke="url(#g-gold)" stroke-width="3.5"/>
+  <!-- Mountain Ridge -->
+  <polygon points="14,98 44,34 64,52 80,28 106,98" fill="#4f4842" stroke="#211d1a" stroke-width="2"/>
+  <!-- Timber Mine Entrance -->
+  <rect x="38" y="54" width="44" height="44" fill="#181312"/>
+  <rect x="35" y="50" width="50" height="7" rx="1.5" fill="#7d4f25" stroke="#2d1909" stroke-width="1.5"/>
+  <rect x="36" y="56" width="7" height="42" fill="#6b411d" stroke="#2d1909" stroke-width="1.5"/>
+  <rect x="77" y="56" width="7" height="42" fill="#6b411d" stroke="#2d1909" stroke-width="1.5"/>
+  <!-- Mine Cart Filled With Gold Ore -->
+  <polygon points="44,78 76,78 72,94 48,94" fill="#5e6873" stroke="#1e242b" stroke-width="1.8"/>
+  <circle cx="52" cy="96" r="4.5" fill="#9ea8b3" stroke="#1e242b" stroke-width="1.4"/>
+  <circle cx="68" cy="96" r="4.5" fill="#9ea8b3" stroke="#1e242b" stroke-width="1.4"/>
+  <!-- Glowing Gold Nuggets -->
+  <polygon points="47,78 54,67 62,74 68,66 74,78" fill="#f7cf54" stroke="#7d530e" stroke-width="1.4"/>
+  <circle cx="58" cy="72" r="3" fill="#fff2b0"/>
+  <circle cx="66" cy="73" r="2.2" fill="#fff2b0"/>
+  <!-- Sparkles -->
+  <path d="M58 59 L60 64 L65 66 L60 68 L58 73 L56 68 L51 66 L56 64 Z" fill="#ffe885" opacity="0.9"/>
+</svg>

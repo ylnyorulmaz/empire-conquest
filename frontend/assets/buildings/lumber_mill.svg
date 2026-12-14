@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Lumber Mill">
+  <defs>
+    <radialGradient id="b-lumber" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#2c4d35"/>
+      <stop offset="70%" stop-color="#192e21"/>
+      <stop offset="100%" stop-color="#111a15"/>
+    </radialGradient>
+    <linearGradient id="g-lumber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-lumber)" stroke="url(#g-lumber)" stroke-width="3.5"/>
+  <!-- Pine Trees -->
+  <polygon points="28,74 16,74 22,56 17,56 24,38 31,56 26,56" fill="#2b6b3f"/>
+  <polygon points="94,74 82,74 88,54 83,54 90,34 97,54 92,54" fill="#2b6b3f"/>
+  <!-- Timber Cabin -->
+  <rect x="34" y="54" width="52" height="34" rx="2" fill="#7d5029" stroke="#361f0d" stroke-width="2"/>
+  <polygon points="28,56 60,32 92,56" fill="#523217" stroke="#261507" stroke-width="2"/>
+  <!-- Saw Blade Wheel -->
+  <circle cx="80" cy="76" r="14" fill="#b7c6d4" stroke="#2c3842" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <circle cx="80" cy="76" r="4" fill="#d4a843"/>
+  <!-- Stacked Logs -->
+  <g fill="#9e6635" stroke="#3b220d" stroke-width="1.6">
+    <circle cx="34" cy="94" r="7"/><circle cx="48" cy="94" r="7"/><circle cx="62" cy="94" r="7"/>
+    <circle cx="41" cy="83" r="7"/><circle cx="55" cy="83" r="7"/>
+  </g>
+  <g fill="#dfb482">
+    <circle cx="34" cy="94" r="3"/><circle cx="48" cy="94" r="3"/><circle cx="62" cy="94" r="3"/>
+    <circle cx="41" cy="83" r="3"/><circle cx="55" cy="83" r="3"/>
+  </g>
+</svg>

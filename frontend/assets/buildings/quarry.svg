@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Quarry">
+  <defs>
+    <radialGradient id="b-quarry" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#48515e"/>
+      <stop offset="70%" stop-color="#282d38"/>
+      <stop offset="100%" stop-color="#161820"/>
+    </radialGradient>
+    <linearGradient id="g-quarry" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d27a"/><stop offset="100%" stop-color="#9e7422"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="url(#b-quarry)" stroke="url(#g-quarry)" stroke-width="3.5"/>
+  <!-- Cliffside Quarry Rock -->
+  <polygon points="16,96 34,42 56,50 74,30 104,96" fill="#6f7b8a" stroke="#28303b" stroke-width="2"/>
+  <polygon points="34,42 56,50 48,96 16,96" fill="#525c69"/>
+  <polygon points="74,30 104,96 78,96" fill="#8d99a8"/>
+  <!-- Cut Ashlar Stone Blocks -->
+  <rect x="26" y="82" width="24" height="14" rx="2" fill="#b4bec9" stroke="#303842" stroke-width="1.6"/>
+  <rect x="52" y="82" width="24" height="14" rx="2" fill="#9ea8b5" stroke="#303842" stroke-width="1.6"/>
+  <rect x="38" y="68" width="24" height="14" rx="2" fill="#c7d0da" stroke="#303842" stroke-width="1.6"/>
+  <!-- Wooden Crane / Pickaxe -->
+  <g transform="rotate(-32 76 58)">
+    <rect x="74" y="44" width="5" height="44" rx="2" fill="#825329" stroke="#2d1a0b" stroke-width="1.3"/>
+    <path d="M58 46 Q76.5 34 95 46 L91 51 Q76.5 42 62 51 Z" fill="#dce5ee" stroke="#26313d" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1,6 +1,7 @@
 /**
- * Empire Conquest - Frontend Application (v0.3 — Phase 3)
- * Tactical multi-round combat, army march & return timers, espionage scouting, and tech tree.
+ * Empire Conquest - Frontend Application (v0.3.1 — Enhanced UI & UX)
+ * Tactical multi-round combat, interactive 2D radar world map, Royal Advisor,
+ * 1-click quick upgrades, live storage meters, custom unit & building SVGs.
  */
 
 const API_BASE = '/api';
@@ -72,6 +73,12 @@ const state = {
     reportTab: 'battles',
     knownBattleIds: new Set(),
     knownScoutIds: new Set(),
+    unreadReports: 0,
+    advisorDismissed: false,
+    unitQty: {},
+    mapFilter: 'all',
+    selectedMapVillageId: null,
+    lastMapData: null,
 };
 
 let currentCategory = 'resource';
@@ -90,13 +97,29 @@ const elements = {
         woodRate: document.getElementById('wood-rate'),
         stoneRate: document.getElementById('stone-rate'),
         goldRate: document.getElementById('gold-rate'),
+        foodFill: document.getElementById('food-fill'),
+        woodFill: document.getElementById('wood-fill'),
+        stoneFill: document.getElementById('stone-fill'),
+        goldFill: document.getElementById('gold-fill'),
+        popFill: document.getElementById('pop-fill'),
+        boxFood: document.getElementById('res-box-food'),
+        boxWood: document.getElementById('res-box-wood'),
+        boxStone: document.getElementById('res-box-stone'),
+        boxGold: document.getElementById('res-box-gold'),
         storageCap: document.getElementById('storage-cap'),
         population: document.getElementById('population'),
         maxPopulation: document.getElementById('max-population'),
     },
+    advisorBanner: document.getElementById('advisor-banner'),
+    advisorTitle: document.getElementById('advisor-title'),
+    advisorDesc: document.getElementById('advisor-desc'),
+    advisorCta: document.getElementById('advisor-cta'),
+    advisorDismiss: document.getElementById('advisor-dismiss'),
+    buildingsReadyHint: document.getElementById('buildings-ready-hint'),
     buildingsList: document.getElementById('buildings-list'),
     buildingSlots: document.getElementById('building-slots'),
     marchesPanel: document.getElementById('marches-panel'),
+    marchesCount: document.getElementById('marches-count'),
     marchesList: document.getElementById('marches-list'),
     activeResearchPanel: document.getElementById('active-research-panel'),
     activeResearchList: document.getElementById('active-research-list'),
@@ -113,9 +136,14 @@ const elements = {
     armyPop: document.getElementById('army-pop'),
     categoryBtns: document.querySelectorAll('.category-btn'),
     reportTabBtns: document.querySelectorAll('[data-report-tab]'),
+    btnMapTop: document.getElementById('btn-map-top'),
+    btnMapInline: document.getElementById('btn-map-inline'),
     btnResearch: document.getElementById('btn-research'),
+    researchDot: document.getElementById('research-dot'),
     btnReports: document.getElementById('btn-reports'),
+    reportsBadge: document.getElementById('reports-badge'),
     btnTick: document.getElementById('btn-tick'),
+    btnHelp: document.getElementById('btn-help'),
     btnNewGame: document.getElementById('btn-new-game'),
     btnMap: document.getElementById('btn-map'),
     btnScout: document.getElementById('btn-scout'),
@@ -127,11 +155,13 @@ const elements = {
     modalResearch: document.getElementById('modal-research'),
     modalDispatch: document.getElementById('modal-dispatch'),
     modalReports: document.getElementById('modal-reports'),
+    modalHelp: document.getElementById('modal-help'),
     closeMap: document.getElementById('close-map'),
     closeBuilding: document.getElementById('close-building'),
     closeResearch: document.getElementById('close-research'),
     closeDispatch: document.getElementById('close-dispatch'),
     closeReports: document.getElementById('close-reports'),
+    closeHelp: document.getElementById('close-help'),
     mapContent: document.getElementById('map-content'),
     modalBuildingTitle: document.getElementById('modal-building-title'),
     modalBuildingContent: document.getElementById('modal-building-content'),
@@ -142,13 +172,15 @@ const elements = {
     notifications: document.getElementById('notifications'),
 };
 
+let currentAdvisorAction = null;
+
 // Initialize
 async function init() {
     setupEventListeners();
     await Promise.all([loadUnits(), loadBuildings()]);
     await loadState(true);
     startLiveLoop();
-    showNotification('Welcome to Empire Conquest v0.3!', 'info');
+    showNotification('Welcome to Empire Conquest! Press ? for shortcuts.', 'info');
 }
 
 function isTypingInInput(target) {
@@ -160,10 +192,7 @@ function isTypingInInput(target) {
 function setupEventListeners() {
     elements.categoryBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            elements.categoryBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentCategory = btn.dataset.category;
-            renderBuildings();
+            selectBuildingCategory(btn.dataset.category);
         });
     });
 
@@ -176,13 +205,24 @@ function setupEventListeners() {
         });
     });
 
+    elements.btnMapTop.addEventListener('click', openMap);
+    elements.btnMapInline.addEventListener('click', openMap);
+    elements.btnMap.addEventListener('click', openMap);
     elements.btnResearch.addEventListener('click', openResearchModal);
     elements.btnReports.addEventListener('click', () => openReportsModal(true));
     elements.btnTick.addEventListener('click', () => doTick(true));
+    elements.btnHelp.addEventListener('click', () => openModal(elements.modalHelp));
     elements.btnNewGame.addEventListener('click', promptNewGame);
-    elements.btnMap.addEventListener('click', openMap);
-    elements.btnScout.addEventListener('click', () => quickScout());
-    elements.btnAttack.addEventListener('click', () => openQuickDispatch());
+    elements.btnScout.addEventListener('click', quickScout);
+    elements.btnAttack.addEventListener('click', openQuickDispatch);
+
+    elements.advisorCta.addEventListener('click', () => {
+        if (typeof currentAdvisorAction === 'function') currentAdvisorAction();
+    });
+    elements.advisorDismiss.addEventListener('click', () => {
+        state.advisorDismissed = true;
+        elements.advisorBanner.classList.add('hidden');
+    });
 
     elements.attackTargetSelect.addEventListener('change', () => {
         if (elements.attackTargetSelect.value) {
@@ -198,6 +238,7 @@ function setupEventListeners() {
     elements.closeResearch.addEventListener('click', () => closeModal(elements.modalResearch));
     elements.closeDispatch.addEventListener('click', () => closeModal(elements.modalDispatch));
     elements.closeReports.addEventListener('click', () => closeModal(elements.modalReports));
+    elements.closeHelp.addEventListener('click', () => closeModal(elements.modalHelp));
 
     [
         elements.modalMap,
@@ -205,6 +246,7 @@ function setupEventListeners() {
         elements.modalResearch,
         elements.modalDispatch,
         elements.modalReports,
+        elements.modalHelp,
     ].forEach(modal => {
         modal.addEventListener('click', (e) => {
             if (e.target === modal) {
@@ -221,12 +263,27 @@ function setupEventListeners() {
             return;
         }
         if (isTypingInInput(e.target)) return;
-        if (e.key === 't' || e.key === 'T') doTick(true);
-        if ((e.key === 's' || e.key === 'S') && (e.ctrlKey || e.metaKey)) {
+        const key = e.key.toLowerCase();
+        if (key === 't') doTick(true);
+        else if (key === 'm') openMap();
+        else if (key === 'r') openResearchModal();
+        else if (key === 'l') openReportsModal(true);
+        else if (e.key === '?') {
+            if (elements.modalHelp.classList.contains('hidden')) openModal(elements.modalHelp);
+            else closeModal(elements.modalHelp);
+        } else if (key === 's' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
             doTick(true);
         }
     });
+}
+
+function selectBuildingCategory(cat) {
+    currentCategory = cat;
+    elements.categoryBtns.forEach(b => {
+        b.classList.toggle('active', b.dataset.category === cat);
+    });
+    renderBuildings();
 }
 
 // API Helper
@@ -258,22 +315,33 @@ async function loadBuildings() {
     }
 }
 
+function updateReportsBadge() {
+    if (state.unreadReports > 0) {
+        elements.reportsBadge.textContent = String(state.unreadReports);
+        elements.reportsBadge.classList.remove('hidden');
+    } else {
+        elements.reportsBadge.classList.add('hidden');
+    }
+}
+
 function applyVillageState(village, isInitial = false) {
-    // Notify player when new battle or scout reports arrive while playing
     const battles = village.battle_reports || [];
     const scouts = village.scout_reports || [];
 
     if (isInitial) {
         state.knownBattleIds = new Set(battles.map(r => r.report_id));
         state.knownScoutIds = new Set(scouts.map(r => r.report_id));
+        state.unreadReports = 0;
     } else {
+        let newCount = 0;
         battles.forEach(r => {
             if (!state.knownBattleIds.has(r.report_id)) {
                 state.knownBattleIds.add(r.report_id);
+                newCount += 1;
                 const win = r.result === 'victory';
                 showNotification(
                     win
-                        ? `🏆 Victory at ${r.target_name}! Troops returning with loot.`
+                        ? `🏆 Victory at ${r.target_name}! Army returning with loot.`
                         : `💀 Defeat at ${r.target_name} (${r.casualties} casualties).`,
                     win ? 'success' : 'error'
                 );
@@ -282,6 +350,7 @@ function applyVillageState(village, isInitial = false) {
         scouts.forEach(s => {
             if (!state.knownScoutIds.has(s.report_id)) {
                 state.knownScoutIds.add(s.report_id);
+                newCount += 1;
                 showNotification(
                     s.intel_level > 0
                         ? `👁️ Scout report ready for ${s.target_name} (Intel Lv.${s.intel_level})!`
@@ -290,8 +359,12 @@ function applyVillageState(village, isInitial = false) {
                 );
             }
         });
+        if (newCount > 0 && elements.modalReports.classList.contains('hidden')) {
+            state.unreadReports += newCount;
+        }
     }
 
+    updateReportsBadge();
     state.village = village;
     state.lastSyncMs = Date.now();
     renderAll();
@@ -351,15 +424,18 @@ function renderAll() {
     if (!state.village) return;
     renderResources();
     renderVillageInfo();
+    renderAdvisor();
     renderMarches();
     renderActiveResearch();
     renderActiveBuilds();
+    renderCategoryBadges();
     renderBuildings();
     renderBuildingSlots();
     renderArmy();
     renderTrainingQueue();
     renderUnits();
     renderQuickTargetSelect();
+    updateDocumentTitle();
 }
 
 function renderResources() {
@@ -368,8 +444,10 @@ function renderResources() {
     const rates = state.village.production_per_hour || {};
     const cap = state.village.storage_capacity || 2000;
 
-    const updateRes = (key, el, rateEl) => {
-        const val = Math.floor(est[key] + 1e-9);
+    const updateRes = (key, label, el, rateEl, fillEl, boxEl) => {
+        const raw = est[key];
+        const val = Math.floor(raw + 1e-9);
+        const pct = Math.min(100, (raw / Math.max(1, cap)) * 100);
         el.textContent = formatNumber(val);
         el.classList.toggle('capped', val >= cap);
 
@@ -377,23 +455,141 @@ function renderResources() {
         rateEl.textContent = `${rate >= 0 ? '+' : ''}${formatNumber(rate)}/h`;
         rateEl.classList.toggle('negative', rate < 0);
         rateEl.classList.toggle('muted', rate === 0);
+
+        fillEl.style.width = `${pct.toFixed(1)}%`;
+        fillEl.classList.toggle('full', pct >= 98);
+        fillEl.classList.toggle('warn', pct >= 85 && pct < 98);
+
+        let fullInfo = val >= cap ? 'Storage full — upgrade Warehouse!' : '';
+        if (!fullInfo && rate > 0) {
+            const hrsLeft = (cap - raw) / rate;
+            fullInfo = `Full in ${formatTime(Math.round(hrsLeft * 3600))}`;
+        }
+        boxEl.title = `${label}: ${Math.floor(raw).toLocaleString()} / ${cap.toLocaleString()} (${rate >= 0 ? '+' : ''}${rate}/h)${fullInfo ? ' · ' + fullInfo : ''}`;
     };
 
-    updateRes('food', elements.resources.food, elements.resources.foodRate);
-    updateRes('wood', elements.resources.wood, elements.resources.woodRate);
-    updateRes('stone', elements.resources.stone, elements.resources.stoneRate);
-    updateRes('gold', elements.resources.gold, elements.resources.goldRate);
+    updateRes('food', 'Food', elements.resources.food, elements.resources.foodRate, elements.resources.foodFill, elements.resources.boxFood);
+    updateRes('wood', 'Wood', elements.resources.wood, elements.resources.woodRate, elements.resources.woodFill, elements.resources.boxWood);
+    updateRes('stone', 'Stone', elements.resources.stone, elements.resources.stoneRate, elements.resources.stoneFill, elements.resources.boxStone);
+    updateRes('gold', 'Gold', elements.resources.gold, elements.resources.goldRate, elements.resources.goldFill, elements.resources.boxGold);
 
     elements.resources.storageCap.textContent = formatNumber(cap);
     elements.resources.population.textContent = state.village.population;
     elements.resources.maxPopulation.textContent = state.village.max_population;
+    const popPct = Math.min(100, (state.village.population / Math.max(1, state.village.max_population)) * 100);
+    elements.resources.popFill.style.width = `${popPct.toFixed(1)}%`;
+    elements.resources.popFill.classList.toggle('warn', popPct >= 85 && popPct < 100);
+    elements.resources.popFill.classList.toggle('full', popPct >= 100);
 }
 
 function renderVillageInfo() {
     elements.villageName.textContent = state.village.name;
     elements.villageCoords.textContent = `(${state.village.coordinates[0]}, ${state.village.coordinates[1]})`;
     const upkeep = Math.round(state.village.production_per_hour?.food_upkeep || 0);
-    elements.villageUpkeep.textContent = `Army Upkeep: ${upkeep} food/h · Storage Cap: ${formatNumber(state.village.storage_capacity)}`;
+    const gross = Math.round(state.village.production_per_hour?.food_gross || 0);
+    elements.villageUpkeep.textContent = `Food: +${gross}/h gross · -${upkeep}/h army upkeep · Warehouse Cap: ${formatNumber(state.village.storage_capacity)}`;
+}
+
+/** Dynamic Kingdom Advisor — guides player through optimal medieval progression */
+function renderAdvisor() {
+    if (state.advisorDismissed || !state.village) {
+        elements.advisorBanner.classList.add('hidden');
+        return;
+    }
+
+    const b = state.village.buildings;
+    const standing = Object.values(state.village.army).reduce((s, u) => s + u.count, 0);
+    const scouts = state.village.army.scout?.count || 0;
+    const totalMarches = (state.village.marches || []).length;
+    const totalBattles = (state.village.battle_reports || []).length;
+    const totalScouts = (state.village.scout_reports || []).length;
+    const est = getEstimatedResources();
+    const cap = state.village.storage_capacity || 2000;
+
+    let advice = null;
+
+    if (est.food >= cap * 0.95 || est.wood >= cap * 0.95) {
+        advice = {
+            title: 'Warehouse Nearly Full!',
+            desc: 'Your stockpiles are hitting storage capacity. Spend resources or upgrade your Warehouse to avoid losing production.',
+            cta: 'Upgrade Warehouse',
+            action: () => openBuildingModal(BuildingType.WAREHOUSE),
+        };
+    } else if (b.barracks.level === 0 && !b.barracks.is_building) {
+        advice = {
+            title: 'Step 1: Construct a Barracks',
+            desc: 'Build a Barracks to unlock Scouts, Peasants, Warriors, and Pikemen for raiding nearby villages.',
+            cta: 'Open Barracks',
+            action: () => openBuildingModal(BuildingType.BARRACKS),
+        };
+    } else if (b.gold_mine.level === 0 && !b.gold_mine.is_building) {
+        advice = {
+            title: 'Step 2: Establish a Gold Mine',
+            desc: 'Gold funds elite units, Scouts, and Royal Academy technologies. Build a Gold Mine for steady income.',
+            cta: 'Open Gold Mine',
+            action: () => openBuildingModal(BuildingType.GOLD_MINE),
+        };
+    } else if (b.barracks.level > 0 && standing === 0 && (state.village.training_queue || []).length === 0 && totalMarches === 0) {
+        advice = {
+            title: 'Step 3: Recruit Your First Troops',
+            desc: 'Train a few Warriors or Peasants (and 1–2 Scouts) in the Recruit Troops panel on the right to start raiding.',
+            cta: 'Focus Recruit',
+            action: () => elements.unitsList.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        };
+    } else if (scouts > 0 && totalScouts === 0 && totalMarches === 0) {
+        advice = {
+            title: 'Reconnaissance Ready!',
+            desc: 'You have Scouts standing by. Open the Tactical World Map and spy on Tier 2+ villages to uncover their garrisons before attacking.',
+            cta: 'Open World Map',
+            action: openMap,
+        };
+    } else if (standing >= 5 && totalBattles === 0 && totalMarches === 0) {
+        advice = {
+            title: 'Ready for Your First Raid!',
+            desc: 'Bandit Outpost at (3, 2) is lightly defended and rich in starter resources. Dispatch an attack march to plunder it!',
+            cta: 'Open World Map',
+            action: openMap,
+        };
+    } else if (b.academy.level === 0 && !b.academy.is_building && b.farm.level >= 2 && b.lumber_mill.level >= 2) {
+        advice = {
+            title: 'Unlock the Royal Academy',
+            desc: 'Build an Academy to research Supply Wagons (+loot), Forced March (+speed), and Spy Network (+intel depth).',
+            cta: 'Open Academy',
+            action: () => openBuildingModal(BuildingType.ACADEMY),
+        };
+    } else if ((b.blacksmith.level > 0 || b.academy.level > 0) && !state.village.active_research) {
+        advice = {
+            title: 'Research Slot Idle',
+            desc: 'Your scholars are idle! Start a technology upgrade to boost army Attack, Defense, Loot, Speed, or Espionage.',
+            cta: 'Open Research',
+            action: openResearchModal,
+        };
+    }
+
+    if (!advice) {
+        elements.advisorBanner.classList.add('hidden');
+        return;
+    }
+
+    elements.advisorTitle.textContent = advice.title;
+    elements.advisorDesc.textContent = advice.desc;
+    elements.advisorCta.textContent = advice.cta;
+    currentAdvisorAction = advice.action;
+    elements.advisorBanner.classList.remove('hidden');
+}
+
+function renderCategoryBadges() {
+    let totalReady = 0;
+    Object.entries(BUILDING_CATEGORIES).forEach(([cat, btypes]) => {
+        const count = btypes.filter(bt => canBuild(bt)).length;
+        totalReady += count;
+        const badge = document.querySelector(`[data-cat-badge="${cat}"]`);
+        if (badge) {
+            badge.textContent = String(count);
+            badge.classList.toggle('hidden', count === 0);
+        }
+    });
+    elements.buildingsReadyHint.textContent = totalReady > 0 ? `${totalReady} ready` : '';
 }
 
 function renderMarches() {
@@ -405,6 +601,7 @@ function renderMarches() {
     }
 
     elements.marchesPanel.classList.remove('hidden');
+    elements.marchesCount.textContent = `${marches.length} active`;
     elements.marchesList.innerHTML = '';
     const nowSec = Date.now() / 1000;
 
@@ -421,7 +618,7 @@ function renderMarches() {
         header.className = 'queue-item-header';
 
         const icon = m.mission === 'scout' ? '👁️' : '⚔️';
-        const dirText = isOut ? `Marching to ${m.target_name}` : `Returning from ${m.target_name}`;
+        const dirText = isOut ? `Marching → ${m.target_name}` : `Returning ← ${m.target_name}`;
         const title = document.createElement('strong');
         title.textContent = `${icon} ${dirText}`;
 
@@ -450,7 +647,7 @@ function renderMarches() {
 
         const sub = document.createElement('div');
         sub.className = 'queue-item-sub';
-        let subText = `Units: ${unitSummary}`;
+        let subText = `Force: ${unitSummary}`;
         if (!isOut && m.loot) {
             const totalLoot = Object.values(m.loot).reduce((a, b) => a + b, 0);
             if (totalLoot > 0) {
@@ -478,13 +675,13 @@ function renderActiveResearch() {
     if (!active) {
         elements.activeResearchPanel.classList.add('hidden');
         elements.activeResearchList.innerHTML = '';
-        elements.btnResearch.textContent = '🔬 Research';
+        elements.researchDot.classList.add('hidden');
         return;
     }
 
     elements.activeResearchPanel.classList.remove('hidden');
     elements.activeResearchList.innerHTML = '';
-    elements.btnResearch.textContent = '🔬 Researching...';
+    elements.researchDot.classList.remove('hidden');
 
     const nowSec = Date.now() / 1000;
     const totalDur = Math.max(1, active.finish_time - active.started_at);
@@ -497,7 +694,7 @@ function renderActiveResearch() {
     header.className = 'queue-item-header';
 
     const title = document.createElement('strong');
-    title.textContent = `🔬 ${formatTechName(active.tech_type)} → Lv.${active.target_level}`;
+    title.textContent = `${getTechIcon(active.tech_type)} ${formatTechName(active.tech_type)} → Lv.${active.target_level}`;
 
     const meta = document.createElement('div');
     meta.className = 'queue-item-meta';
@@ -554,8 +751,12 @@ function renderActiveBuilds() {
         const header = document.createElement('div');
         header.className = 'queue-item-header';
 
+        const titleWrap = document.createElement('div');
+        titleWrap.style.cssText = 'display:flex; align-items:center; gap:0.45rem;';
+        titleWrap.appendChild(createBuildingAvatar(btype, 'sm'));
         const title = document.createElement('strong');
-        title.textContent = `${getBuildingIcon(btype)} ${defn?.name || btype} → Lv.${building.level + 1}`;
+        title.textContent = `${defn?.name || btype} → Lv.${building.level + 1}`;
+        titleWrap.appendChild(title);
 
         const meta = document.createElement('div');
         meta.className = 'queue-item-meta';
@@ -570,7 +771,7 @@ function renderActiveBuilds() {
         cancelBtn.addEventListener('click', () => cancelBuilding(btype));
 
         meta.append(timer, cancelBtn);
-        header.append(title, meta);
+        header.append(titleWrap, meta);
 
         const track = document.createElement('div');
         track.className = 'progress-track';
@@ -586,6 +787,24 @@ function renderActiveBuilds() {
     });
 }
 
+function getShortBuildingEffect(building) {
+    const eff = building.level > 0 ? building.current_effects : building.next_level_effects;
+    if (!eff) return '';
+    const prefix = building.level > 0 ? '' : 'Lv.1: ';
+    if (eff.food_production) return `${prefix}+${eff.food_production} food/h · ${eff.population_capacity} pop`;
+    if (eff.wood_production) return `${prefix}+${eff.wood_production} wood/h`;
+    if (eff.stone_production) return `${prefix}+${eff.stone_production} stone/h`;
+    if (eff.gold_production) return `${prefix}+${eff.gold_production} gold/h`;
+    if (eff.storage_capacity) return `${prefix}+${formatNumber(eff.storage_capacity)} storage`;
+    if (eff.training_speed_bonus > 1) return `${prefix}${eff.training_speed_bonus.toFixed(2)}× train speed`;
+    if (eff.recruitment_slots) return `${prefix}${eff.recruitment_slots} queue slots`;
+    if (eff.research_speed_bonus >= 1 && building.building_type === BuildingType.ACADEMY) return `${prefix}${eff.research_speed_bonus.toFixed(2)}× research speed`;
+    if (eff.unit_attack_bonus) return `${prefix}+${eff.unit_attack_bonus} Atk / +${eff.unit_defense_bonus} Def`;
+    if (eff.ranged_defense) return `${prefix}+${eff.ranged_defense} ranged defense`;
+    if (eff.melee_damage_reduction) return `${prefix}-${Math.round(eff.melee_damage_reduction * 100)}% enemy melee`;
+    return '';
+}
+
 function renderBuildings() {
     const categoryBuildings = BUILDING_CATEGORIES[currentCategory] || [];
     elements.buildingsList.innerHTML = '';
@@ -597,17 +816,33 @@ function renderBuildings() {
         if (!building || !defn) return;
 
         const prereqIssue = getPrerequisiteIssue(btype);
+        const buildable = canBuild(btype);
+
         const card = document.createElement('div');
-        card.className = `building-card${building.is_building ? ' building' : ''}${prereqIssue ? ' locked' : ''}`;
+        card.className = `building-card${building.is_building ? ' building' : ''}${prereqIssue ? ' locked' : ''}${buildable ? ' upgrade-ready' : ''}`;
+
+        const top = document.createElement('div');
+        top.className = 'building-card-top';
+        top.appendChild(createBuildingAvatar(btype, 'md'));
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'building-card-title-wrap';
 
         const h3 = document.createElement('h3');
         const nameSpan = document.createElement('span');
-        nameSpan.textContent = `${getBuildingIcon(btype)} ${defn.name}`;
+        nameSpan.textContent = defn.name;
         const lvlSpan = document.createElement('span');
         lvlSpan.className = `building-level${building.level === 0 ? ' empty' : ''}`;
-        lvlSpan.textContent = building.level > 0 ? `Lv. ${building.level}` : 'Not Built';
+        lvlSpan.textContent = building.level > 0 ? `Lv.${building.level}` : 'Unbuilt';
         h3.append(nameSpan, lvlSpan);
-        card.appendChild(h3);
+
+        const effSpan = document.createElement('div');
+        effSpan.className = 'building-card-effect';
+        effSpan.textContent = getShortBuildingEffect(building);
+
+        titleWrap.append(h3, effSpan);
+        top.appendChild(titleWrap);
+        card.appendChild(top);
 
         const info = document.createElement('div');
         info.className = 'building-info';
@@ -623,14 +858,26 @@ function renderBuildings() {
                 if (amt > 0) {
                     const badge = document.createElement('span');
                     badge.className = `building-cost${est[key] + 1e-9 < amt ? ' insufficient' : ''}`;
-                    badge.textContent = `${icon} ${formatNumber(amt)}`;
+                    badge.textContent = `${icon}${formatNumber(amt)}`;
                     info.appendChild(badge);
                 }
             });
+
+            if (buildable) {
+                const quickBtn = document.createElement('button');
+                quickBtn.className = 'btn-quick-upgrade';
+                quickBtn.textContent = building.level === 0 ? 'Build' : `▲ Lv.${building.level + 1}`;
+                quickBtn.title = `Start upgrading ${defn.name} immediately`;
+                quickBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    startBuilding(btype);
+                });
+                info.appendChild(quickBtn);
+            }
         } else {
             const maxSpan = document.createElement('span');
             maxSpan.style.color = 'var(--accent-green)';
-            maxSpan.textContent = 'Max Level';
+            maxSpan.textContent = '★ Max Level';
             info.appendChild(maxSpan);
         }
         card.appendChild(info);
@@ -644,7 +891,7 @@ function renderBuildings() {
 
         if (building.is_building) {
             const status = document.createElement('div');
-            status.style.cssText = 'margin-top: 0.45rem; font-size: 0.74rem; color: var(--accent-blue);';
+            status.style.cssText = 'margin-top: 0.42rem; font-size: 0.73rem; color: var(--accent-blue);';
             status.textContent = '🏗️ Upgrading... ';
             const cd = document.createElement('span');
             cd.dataset.countdownTo = String(building.build_finish_time);
@@ -666,12 +913,23 @@ function renderBuildingSlots() {
         const defn = state.buildings[btype];
         if (!building || !defn) return;
 
+        const ready = canBuild(btype);
         const slot = document.createElement('div');
-        slot.className = `building-slot${building.level > 0 ? ' occupied' : ''}${building.is_building ? ' constructing' : ''}`;
+        slot.className = [
+            'building-slot',
+            building.level > 0 ? 'occupied' : 'unbuilt',
+            building.is_building ? 'constructing' : '',
+            ready ? 'upgrade-ready' : '',
+        ].filter(Boolean).join(' ');
 
-        const icon = document.createElement('div');
-        icon.className = 'slot-icon';
-        icon.textContent = getBuildingIcon(btype);
+        if (ready) {
+            const dot = document.createElement('span');
+            dot.className = 'slot-ready-dot';
+            dot.title = 'Resources & prerequisites ready to upgrade!';
+            slot.appendChild(dot);
+        }
+
+        slot.appendChild(createBuildingAvatar(btype, 'lg'));
 
         const name = document.createElement('div');
         name.className = 'slot-name';
@@ -679,9 +937,9 @@ function renderBuildingSlots() {
 
         const level = document.createElement('div');
         level.className = 'slot-level';
-        level.textContent = building.level > 0 ? `Level ${building.level}` : 'Empty';
+        level.textContent = building.level > 0 ? `Level ${building.level}` : 'Not Built';
 
-        slot.append(icon, name, level);
+        slot.append(name, level);
 
         if (building.is_building) {
             const status = document.createElement('div');
@@ -703,7 +961,6 @@ function renderArmy() {
     elements.totalDefense.textContent = formatNumber(state.village.total_defense || 0);
     elements.totalLoot.textContent = formatNumber(state.village.total_loot_capacity || 0);
 
-    // Tech bonus pills
     const b = state.village.bonuses || {};
     elements.techBonusesBar.innerHTML = '';
     const pills = [];
@@ -729,7 +986,6 @@ function renderArmy() {
             div.className = 'army-unit';
 
             const avatar = createUnitAvatar(utype, 'sm');
-
             const countSpan = document.createElement('span');
             countSpan.className = 'unit-count';
             countSpan.textContent = unit.count;
@@ -749,7 +1005,7 @@ function renderArmy() {
     if (standingTroops === 0) {
         const empty = document.createElement('div');
         empty.className = 'army-empty';
-        empty.textContent = 'No standing troops in village. Train Scouts or soldiers to spy and raid!';
+        empty.textContent = 'No standing troops in village. Recruit Scouts or soldiers to spy and raid!';
         elements.armyUnits.appendChild(empty);
     }
 
@@ -932,13 +1188,15 @@ function renderUnits() {
         qtyInput.type = 'number';
         qtyInput.min = '1';
         qtyInput.max = '500';
-        qtyInput.value = '1';
+        qtyInput.value = String(state.unitQty[utype] || 1);
         qtyInput.className = 'unit-qty-input';
+        qtyInput.setAttribute('aria-label', `${formatUnitName(utype)} quantity`);
 
         const preset5 = document.createElement('button');
         preset5.className = 'qty-preset-btn';
         preset5.textContent = '×5';
         preset5.addEventListener('click', () => {
+            state.unitQty[utype] = 5;
             qtyInput.value = '5';
             updateCardState();
         });
@@ -947,7 +1205,9 @@ function renderUnits() {
         presetMax.className = 'qty-preset-btn';
         presetMax.textContent = 'Max';
         presetMax.addEventListener('click', () => {
-            qtyInput.value = String(Math.max(1, getMaxTrainable(utype)));
+            const m = Math.max(1, getMaxTrainable(utype));
+            state.unitQty[utype] = m;
+            qtyInput.value = String(m);
             updateCardState();
         });
 
@@ -959,6 +1219,7 @@ function renderUnits() {
 
         const updateCardState = () => {
             const count = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+            state.unitQty[utype] = count;
             const reason = getUnitBlockReason(utype, count);
             trainBtn.disabled = Boolean(reason);
             trainBtn.textContent = reason ? 'Locked' : `Train ×${count}`;
@@ -995,6 +1256,31 @@ function renderQuickTargetSelect() {
     if (previous) elements.attackTargetSelect.value = previous;
 }
 
+/** Update browser tab title with shortest active countdown */
+function updateDocumentTitle() {
+    if (!state.village) return;
+    const nowSec = Date.now() / 1000;
+    const deadlines = [];
+
+    Object.values(state.village.buildings).forEach(b => {
+        if (b.is_building && b.build_finish_time > nowSec) deadlines.push(b.build_finish_time);
+    });
+    if (state.village.active_research && state.village.active_research.finish_time > nowSec) {
+        deadlines.push(state.village.active_research.finish_time);
+    }
+    (state.village.marches || []).forEach(m => {
+        const t = m.status === 'outbound' ? m.arrives_at : m.returns_at;
+        if (t > nowSec) deadlines.push(t);
+    });
+
+    if (deadlines.length > 0) {
+        const soonest = Math.min(...deadlines);
+        document.title = `[${formatTime(Math.ceil(soonest - nowSec))}] Empire Conquest`;
+    } else {
+        document.title = 'Empire Conquest — Medieval Strategy';
+    }
+}
+
 // Building Modal
 function formatEffectsList(effects) {
     const lines = [];
@@ -1004,8 +1290,8 @@ function formatEffectsList(effects) {
     if (effects.gold_production) lines.push(`💰 Gold Production: +${effects.gold_production}/hr`);
     if (effects.storage_capacity) lines.push(`📦 Extra Storage: +${formatNumber(effects.storage_capacity)}`);
     if (effects.population_capacity) lines.push(`👥 Population Capacity: ${effects.population_capacity}`);
-    if (effects.training_speed_bonus > 1.0) lines.push(`⚡ Training Speed: ${effects.training_speed_bonus.toFixed(2)}x`);
-    if (effects.research_speed_bonus > 1.0) lines.push(`🔬 Research Speed: ${effects.research_speed_bonus.toFixed(2)}x`);
+    if (effects.training_speed_bonus > 1.0) lines.push(`⚡ Training Speed: ${effects.training_speed_bonus.toFixed(2)}×`);
+    if (effects.research_speed_bonus > 1.0) lines.push(`🔬 Research Speed: ${effects.research_speed_bonus.toFixed(2)}×`);
     if (effects.recruitment_slots) lines.push(`📋 Training Queue Slots: ${effects.recruitment_slots}`);
     if (effects.unit_attack_bonus) lines.push(`⚔️ Unit Attack Bonus: +${effects.unit_attack_bonus}`);
     if (effects.unit_defense_bonus) lines.push(`🛡️ Unit Defense Bonus: +${effects.unit_defense_bonus}`);
@@ -1020,20 +1306,21 @@ function openBuildingModal(btype) {
     if (!building || !defn) return;
 
     state.openBuildingType = btype;
-    elements.modalBuildingTitle.textContent = `${getBuildingIcon(btype)} ${defn.name}`;
+    elements.modalBuildingTitle.textContent = defn.name;
     elements.modalBuildingContent.innerHTML = '';
 
     const est = getEstimatedResources();
 
-    const desc = document.createElement('p');
-    desc.style.cssText = 'color: var(--text-secondary); margin-bottom: 0.9rem; font-size: 0.9rem;';
-    desc.textContent = defn.description;
-    elements.modalBuildingContent.appendChild(desc);
-
-    const lvlRow = document.createElement('div');
-    lvlRow.style.marginBottom = '0.9rem';
-    lvlRow.innerHTML = `<strong>Current Level:</strong> ${building.level} / ${defn.max_level}`;
-    elements.modalBuildingContent.appendChild(lvlRow);
+    const hero = document.createElement('div');
+    hero.style.cssText = 'display:flex; align-items:center; gap:0.9rem; margin-bottom:1rem;';
+    hero.appendChild(createBuildingAvatar(btype, 'lg'));
+    const heroText = document.createElement('div');
+    heroText.innerHTML = `
+        <div style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:0.25rem;">${escapeHtml(defn.description)}</div>
+        <div style="font-size:0.84rem;"><strong>Current Level:</strong> ${building.level} / ${defn.max_level}</div>
+    `;
+    hero.appendChild(heroText);
+    elements.modalBuildingContent.appendChild(hero);
 
     if (building.level < defn.max_level) {
         const box = document.createElement('div');
@@ -1156,8 +1443,8 @@ async function openResearchModal() {
                 </div>
             `;
             const cancelBtn = document.createElement('button');
-            cancelBtn.className = 'btn btn-danger';
-            cancelBtn.style.cssText = 'margin-top:0.6rem; padding:0.35rem 0.75rem; font-size:0.78rem;';
+            cancelBtn.className = 'btn btn-danger btn-sm';
+            cancelBtn.style.marginTop = '0.55rem';
             cancelBtn.textContent = 'Cancel Research (80% Refund)';
             cancelBtn.addEventListener('click', cancelResearch);
             banner.appendChild(cancelBtn);
@@ -1220,7 +1507,7 @@ async function openResearchModal() {
     }
 }
 
-// Dispatch Army Modal (Custom Unit Selection + Live Travel Time Preview)
+// Dispatch Army Modal (Custom Unit Selection + Presets + Win Confidence + Counter Tips)
 function openDispatchModal(targetVillage) {
     elements.modalDispatchTitle.textContent = `⚔️ Raid ${targetVillage.name} (Tier ${targetVillage.tier})`;
     elements.dispatchContent.innerHTML = '';
@@ -1236,16 +1523,47 @@ function openDispatchModal(targetVillage) {
     infoBox.className = 'modal-box';
     let intelSummary = targetVillage.garrison
         ? Object.entries(targetVillage.garrison).map(([u, c]) => `${c}× ${formatUnitName(u)}`).join(', ')
-        : 'Unscouted garrison — send Scouts first for tactical counters!';
+        : 'Unscouted garrison — send Scouts first to uncover unit composition & fortifications!';
+    let fortSummary = (targetVillage.tower_level !== null && targetVillage.moat_level !== null)
+        ? ` · 🗼 Watchtower Lv.${targetVillage.tower_level} · 🌊 Moat Lv.${targetVillage.moat_level}`
+        : '';
     infoBox.innerHTML = `
-        <div><strong>Target:</strong> ${escapeHtml(targetVillage.name)} (${targetVillage.coordinates[0]}, ${targetVillage.coordinates[1]}) · ${targetVillage.distance} tiles</div>
-        <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:0.25rem;"><strong>Intel:</strong> ${escapeHtml(intelSummary)}</div>
+        <div><strong>Target:</strong> ${escapeHtml(targetVillage.name)} (${targetVillage.coordinates[0]}, ${targetVillage.coordinates[1]}) · ${targetVillage.distance} tiles · 🛡️ Est. Def ${formatNumber(targetVillage.defense_power)}</div>
+        <div style="font-size:0.81rem; color:var(--text-secondary); margin-top:0.28rem;"><strong>Intel:</strong> ${escapeHtml(intelSummary + fortSummary)}</div>
     `;
     elements.dispatchContent.appendChild(infoBox);
 
+    const presets = document.createElement('div');
+    presets.className = 'dispatch-presets';
     const inputs = {};
-    const rowsContainer = document.createElement('div');
 
+    const addPreset = (label, fn) => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-secondary btn-sm';
+        b.textContent = label;
+        b.addEventListener('click', () => {
+            fn();
+            updatePreview();
+        });
+        presets.appendChild(b);
+    };
+
+    addPreset('⚔️ All Combat', () => {
+        Object.entries(inputs).forEach(([u, inp]) => {
+            inp.value = u === UnitType.SCOUT ? '0' : String(state.village.army[u].count);
+        });
+    });
+    addPreset('🐎 Fast Cavalry Only', () => {
+        Object.entries(inputs).forEach(([u, inp]) => {
+            inp.value = u === UnitType.KNIGHT ? String(state.village.army[u].count) : '0';
+        });
+    });
+    addPreset('✕ Clear', () => {
+        Object.values(inputs).forEach(inp => { inp.value = '0'; });
+    });
+    elements.dispatchContent.appendChild(presets);
+
+    const rowsContainer = document.createElement('div');
     standing.forEach(([utype, unit]) => {
         const row = document.createElement('div');
         row.className = 'dispatch-unit-row';
@@ -1254,7 +1572,7 @@ function openDispatchModal(targetVillage) {
         left.style.cssText = 'display:flex; align-items:center; gap:0.6rem;';
         left.appendChild(createUnitAvatar(utype, 'md'));
         const leftText = document.createElement('div');
-        leftText.innerHTML = `<strong>${escapeHtml(formatUnitName(utype))}</strong><br><span style="color:var(--text-muted); font-size:0.75rem;">avail: ${unit.count} · speed ${unit.speed}/m</span>`;
+        leftText.innerHTML = `<strong>${escapeHtml(formatUnitName(utype))}</strong><br><span style="color:var(--text-muted); font-size:0.74rem;">avail: ${unit.count} · atk ${unit.total_attack} · speed ${unit.speed}/m</span>`;
         left.appendChild(leftText);
 
         const right = document.createElement('div');
@@ -1281,12 +1599,11 @@ function openDispatchModal(targetVillage) {
         row.append(left, right);
         rowsContainer.appendChild(row);
     });
-
     elements.dispatchContent.appendChild(rowsContainer);
 
     const previewBox = document.createElement('div');
     previewBox.className = 'modal-box';
-    previewBox.style.marginTop = '0.75rem';
+    previewBox.style.marginTop = '0.7rem';
     elements.dispatchContent.appendChild(previewBox);
 
     const launchBtn = document.createElement('button');
@@ -1325,6 +1642,30 @@ function openDispatchModal(targetVillage) {
             ? Math.max(5, Math.round((targetVillage.distance / Math.max(0.5, slowest)) * 60 / spdMult))
             : 0;
 
+        const ratio = atkPower / Math.max(1, targetVillage.defense_power);
+        const confPct = Math.min(100, Math.round(ratio * 55));
+        let confText = 'Risky — Likely Defeat';
+        let confColor = 'var(--accent-red)';
+        if (ratio >= 1.45) { confText = 'Decisive Victory Expected'; confColor = 'var(--accent-green)'; }
+        else if (ratio >= 1.05) { confText = 'Favorable Odds (Moderate Losses)'; confColor = 'var(--accent-orange)'; }
+        else if (totalUnits === 0) { confText = 'Select troops to march'; confColor = 'var(--text-muted)'; }
+
+        // Tactical counter hints when enemy garrison is known
+        const tips = [];
+        const gar = targetVillage.garrison || {};
+        if (gar.knight > 0) {
+            if (sel.pikeman > 0) tips.push({ cls: 'counter-tip-good', text: '✓ Your Pikemen counter Enemy Knights (+60% attack).' });
+            else tips.push({ cls: 'counter-tip-warn', text: '⚠️ Enemy fields Knights — bringing Pikemen gives +60% bonus!' });
+        }
+        if (gar.archer > 0) {
+            if (sel.knight > 0) tips.push({ cls: 'counter-tip-good', text: '✓ Your Knights counter Enemy Archers (+50% attack).' });
+            else tips.push({ cls: 'counter-tip-warn', text: '⚠️ Enemy fields Archers — Knights (+50%) or Warriors (+25%) excel here.' });
+        }
+        if ((targetVillage.moat_level || 0) > 0) {
+            if (sel.archer > 0) tips.push({ cls: 'counter-tip-good', text: `✓ Your Archers bypass the Enemy Moat (Lv.${targetVillage.moat_level})!` });
+            else tips.push({ cls: 'counter-tip-warn', text: `⚠️ Enemy Moat Lv.${targetVillage.moat_level} reduces melee damage — Archers ignore Moats.` });
+        }
+
         previewBox.innerHTML = `
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-size:0.84rem;">
                 <div>⚔️ <strong>Attack Power:</strong> ${formatNumber(Math.round(atkPower))}</div>
@@ -1332,6 +1673,16 @@ function openDispatchModal(targetVillage) {
                 <div>⏱️ <strong>One-Way March:</strong> ${totalUnits > 0 ? formatTime(travelSec) : '-'}</div>
                 <div>🔄 <strong>Round Trip:</strong> ${totalUnits > 0 ? formatTime(travelSec * 2) : '-'}</div>
             </div>
+            <div class="confidence-bar-wrap">
+                <div class="confidence-label">
+                    <span>Battle Outlook</span>
+                    <strong style="color:${confColor};">${confText}</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width:${confPct}%; background:${confColor};"></div>
+                </div>
+            </div>
+            ${tips.length > 0 ? `<div class="counter-tips">${tips.map(t => `<div class="${t.cls}">${escapeHtml(t.text)}</div>`).join('')}</div>` : ''}
         `;
         launchBtn.disabled = totalUnits <= 0;
     }
@@ -1348,29 +1699,217 @@ function openDispatchModal(targetVillage) {
     openModal(elements.modalDispatch);
 }
 
-// World Map Modal
-async function openMap() {
-    try {
-        const data = await api('/map');
-        const myAttack = state.village?.total_attack || 0;
-        const scoutCount = state.village?.army?.scout?.count || 0;
+// Interactive 2D Tactical Radar + World Map Modal
+function buildRadarSvg(data) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const size = 340;
+    const cx = size / 2;
+    const cy = size / 2;
+    const maxCoord = 30;
+    const scale = (size / 2 - 26) / maxCoord;
 
-        elements.mapContent.innerHTML = '';
+    const toX = x => cx + x * scale;
+    const toY = y => cy - y * scale;
 
-        const intro = document.createElement('div');
-        intro.style.cssText = 'margin-bottom: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.86rem;';
-        intro.innerHTML = `
-            <span><strong>Your Village:</strong> ${escapeHtml(data.current_village.name)} (${data.current_village.coordinates[0]}, ${data.current_village.coordinates[1]})</span>
-            <span><strong>Standing Attack:</strong> <span style="color: var(--accent-gold);">${formatNumber(myAttack)}</span> · <strong>Scouts:</strong> ${scoutCount}</span>
-        `;
-        elements.mapContent.appendChild(intro);
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    svg.setAttribute('class', 'radar-svg');
 
-        const list = document.createElement('div');
-        list.className = 'map-list';
+    // Distance Rings & Crosshairs
+    [10, 20, 28].forEach(r => {
+        const ring = document.createElementNS(svgNS, 'circle');
+        ring.setAttribute('cx', String(cx));
+        ring.setAttribute('cy', String(cy));
+        ring.setAttribute('r', String(r * scale));
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', 'rgba(226,184,87,0.16)');
+        ring.setAttribute('stroke-dasharray', '3 4');
+        svg.appendChild(ring);
+    });
 
-        data.nearby_villages.forEach(v => {
+    [[cx, 12, cx, size - 12], [12, cy, size - 12, cy]].forEach(([x1, y1, x2, y2]) => {
+        const line = document.createElementNS(svgNS, 'line');
+        line.setAttribute('x1', String(x1));
+        line.setAttribute('y1', String(y1));
+        line.setAttribute('x2', String(x2));
+        line.setAttribute('y2', String(y2));
+        line.setAttribute('stroke', 'rgba(226,184,87,0.12)');
+        svg.appendChild(line);
+    });
+
+    // Active March Routes
+    (state.village?.marches || []).forEach(m => {
+        const tx = toX(m.target_coordinates[0]);
+        const ty = toY(m.target_coordinates[1]);
+        const route = document.createElementNS(svgNS, 'line');
+        route.setAttribute('x1', String(cx));
+        route.setAttribute('y1', String(cy));
+        route.setAttribute('x2', String(tx));
+        route.setAttribute('y2', String(ty));
+        route.setAttribute('stroke', m.status === 'returning' ? '#2ecc71' : (m.mission === 'scout' ? '#4aa3df' : '#f39c12'));
+        route.setAttribute('stroke-width', '2');
+        route.setAttribute('stroke-dasharray', '5 4');
+        svg.appendChild(route);
+    });
+
+    // Player Home Castle at (0, 0)
+    const homeHalo = document.createElementNS(svgNS, 'circle');
+    homeHalo.setAttribute('cx', String(cx));
+    homeHalo.setAttribute('cy', String(cy));
+    homeHalo.setAttribute('r', '10');
+    homeHalo.setAttribute('fill', 'rgba(226,184,87,0.22)');
+    svg.appendChild(homeHalo);
+
+    const homeDot = document.createElementNS(svgNS, 'circle');
+    homeDot.setAttribute('cx', String(cx));
+    homeDot.setAttribute('cy', String(cy));
+    homeDot.setAttribute('r', '5.5');
+    homeDot.setAttribute('fill', '#f7da86');
+    homeDot.setAttribute('stroke', '#13101c');
+    homeDot.setAttribute('stroke-width', '1.8');
+    svg.appendChild(homeDot);
+
+    const tierColors = {
+        1: '#2ecc71',
+        2: '#4aa3df',
+        3: '#f39c12',
+        4: '#e74c3c',
+        5: '#a569bd',
+    };
+
+    data.nearby_villages.forEach(v => {
+        const vx = toX(v.coordinates[0]);
+        const vy = toY(v.coordinates[1]);
+        const g = document.createElementNS(svgNS, 'g');
+        g.setAttribute('class', 'radar-node');
+
+        const title = document.createElementNS(svgNS, 'title');
+        title.textContent = `T${v.tier} ${v.name} (${v.coordinates[0]}, ${v.coordinates[1]}) · Def ${v.defense_power}`;
+        g.appendChild(title);
+
+        if (state.selectedMapVillageId === v.id) {
+            const selRing = document.createElementNS(svgNS, 'circle');
+            selRing.setAttribute('cx', String(vx));
+            selRing.setAttribute('cy', String(vy));
+            selRing.setAttribute('r', '11');
+            selRing.setAttribute('fill', 'none');
+            selRing.setAttribute('stroke', '#f7da86');
+            selRing.setAttribute('stroke-width', '2');
+            g.appendChild(selRing);
+        }
+
+        const dot = document.createElementNS(svgNS, 'circle');
+        dot.setAttribute('class', 'node-dot');
+        dot.setAttribute('cx', String(vx));
+        dot.setAttribute('cy', String(vy));
+        dot.setAttribute('r', v.tier >= 4 ? '6.5' : '5.2');
+        dot.setAttribute('fill', tierColors[v.tier] || '#e2b857');
+        dot.setAttribute('opacity', v.on_cooldown ? '0.4' : '1');
+        dot.setAttribute('stroke', v.intel_level > 0 ? '#ffffff' : '#13101c');
+        dot.setAttribute('stroke-width', v.intel_level > 0 ? '1.6' : '1.2');
+        g.appendChild(dot);
+
+        const lbl = document.createElementNS(svgNS, 'text');
+        lbl.setAttribute('x', String(vx));
+        lbl.setAttribute('y', String(vy + 15));
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('fill', '#c4b6a1');
+        lbl.setAttribute('font-size', '8.5');
+        lbl.textContent = `T${v.tier}`;
+        g.appendChild(lbl);
+
+        g.addEventListener('click', () => {
+            state.selectedMapVillageId = v.id;
+            state.mapFilter = 'all';
+            renderWorldMapContent(data);
+            const targetCard = elements.mapContent.querySelector(`[data-village-id="${v.id}"]`);
+            if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        svg.appendChild(g);
+    });
+
+    return svg;
+}
+
+function renderWorldMapContent(data) {
+    const myAttack = state.village?.total_attack || 0;
+    const scoutCount = state.village?.army?.scout?.count || 0;
+
+    elements.mapContent.innerHTML = '';
+
+    const intro = document.createElement('div');
+    intro.style.cssText = 'margin-bottom: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.85rem;';
+    intro.innerHTML = `
+        <span><strong>Your Village:</strong> ${escapeHtml(data.current_village.name)} (${data.current_village.coordinates[0]}, ${data.current_village.coordinates[1]})</span>
+        <span><strong>Standing Attack:</strong> <span style="color: var(--accent-gold);">${formatNumber(myAttack)}</span> · <strong>Scouts Ready:</strong> ${scoutCount}</span>
+    `;
+    elements.mapContent.appendChild(intro);
+
+    const layout = document.createElement('div');
+    layout.className = 'world-map-layout';
+
+    // Left: 2D Tactical Radar
+    const radarPanel = document.createElement('div');
+    radarPanel.className = 'radar-panel';
+    radarPanel.appendChild(buildRadarSvg(data));
+
+    const legend = document.createElement('div');
+    legend.className = 'radar-legend';
+    legend.innerHTML = `
+        <span><strong style="color:#f7da86">●</strong> Home</span>
+        <span><strong style="color:#2ecc71">●</strong> T1</span>
+        <span><strong style="color:#4aa3df">●</strong> T2</span>
+        <span><strong style="color:#f39c12">●</strong> T3</span>
+        <span><strong style="color:#e74c3c">●</strong> T4</span>
+        <span><strong style="color:#a569bd">●</strong> T5</span>
+    `;
+    radarPanel.appendChild(legend);
+    layout.appendChild(radarPanel);
+
+    // Right: Filter Bar + Village List
+    const rightCol = document.createElement('div');
+    const filterBar = document.createElement('div');
+    filterBar.className = 'map-filter-bar';
+
+    [
+        ['all', 'All (12)'],
+        ['t1', 'Tier 1'],
+        ['t2', 'Tier 2'],
+        ['t3', 'Tier 3'],
+        ['t45', 'Tier 4–5'],
+        ['scouted', '👁️ Scouted'],
+    ].forEach(([fid, label]) => {
+        const pill = document.createElement('button');
+        pill.className = `filter-pill${state.mapFilter === fid ? ' active' : ''}`;
+        pill.textContent = label;
+        pill.addEventListener('click', () => {
+            state.mapFilter = fid;
+            renderWorldMapContent(data);
+        });
+        filterBar.appendChild(pill);
+    });
+    rightCol.appendChild(filterBar);
+
+    const filtered = data.nearby_villages.filter(v => {
+        if (state.mapFilter === 't1') return v.tier === 1;
+        if (state.mapFilter === 't2') return v.tier === 2;
+        if (state.mapFilter === 't3') return v.tier === 3;
+        if (state.mapFilter === 't45') return v.tier >= 4;
+        if (state.mapFilter === 'scouted') return v.intel_level > 0;
+        return true;
+    });
+
+    const list = document.createElement('div');
+    list.className = 'map-list';
+
+    if (filtered.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-muted); padding:1rem; text-align:center;">No villages match this filter yet.</p>';
+    } else {
+        filtered.forEach(v => {
             const card = document.createElement('div');
-            card.className = 'map-card';
+            card.className = `map-card${state.selectedMapVillageId === v.id ? ' highlighted' : ''}`;
+            card.dataset.villageId = v.id;
 
             const info = document.createElement('div');
             info.className = 'map-card-info';
@@ -1381,20 +1920,20 @@ async function openMap() {
 
             const intelBadgeHtml = v.intel_level > 0
                 ? `<span class="intel-badge">👁️ Intel Lv.${v.intel_level}</span>`
-                : `<span class="intel-badge unscouted">🌫️ Unscouted</span>`;
+                : '<span class="intel-badge unscouted">🌫️ Unscouted</span>';
 
             const titleRow = document.createElement('div');
             titleRow.className = 'map-card-title';
             titleRow.innerHTML = `
                 <span class="tier-badge">Tier ${v.tier}</span>
                 <strong>${escapeHtml(v.name)}</strong>
-                <span style="color: var(--text-muted); font-size: 0.76rem;">(${v.coordinates[0]}, ${v.coordinates[1]}) · ${v.distance}t</span>
+                <span style="color: var(--text-muted); font-size: 0.75rem;">(${v.coordinates[0]}, ${v.coordinates[1]}) · ${v.distance}t</span>
                 <span class="power-badge ${diffClass}">🛡️ Def ${v.intel_level >= 2 || v.tier === 1 ? formatNumber(v.defense_power) : '~' + formatNumber(Math.round(v.defense_power / 10) * 10)}</span>
                 ${intelBadgeHtml}
             `;
 
             const ownerRow = document.createElement('div');
-            ownerRow.style.cssText = 'font-size: 0.75rem; color: var(--text-muted);';
+            ownerRow.style.cssText = 'font-size: 0.74rem; color: var(--text-muted);';
             ownerRow.textContent = `${v.owner} · Raided ${v.times_raided}×`;
 
             const lootRow = document.createElement('div');
@@ -1428,16 +1967,17 @@ async function openMap() {
             actions.className = 'map-actions';
 
             const scoutBtn = document.createElement('button');
-            scoutBtn.className = 'btn btn-secondary';
-            scoutBtn.style.cssText = 'padding: 0.38rem 0.65rem; font-size: 0.78rem;';
+            scoutBtn.className = 'btn btn-secondary btn-sm';
             scoutBtn.disabled = scoutCount <= 0;
             scoutBtn.textContent = '👁️ Scout';
             scoutBtn.title = scoutCount > 0 ? 'Send Scout(s) to gather intel' : 'Train Scouts in Barracks first';
-            scoutBtn.addEventListener('click', () => dispatchScout(v.id, Math.min(scoutCount, Math.max(1, v.tier))));
+            scoutBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dispatchScout(v.id, Math.min(scoutCount, Math.max(1, v.tier)));
+            });
 
             const raidBtn = document.createElement('button');
-            raidBtn.className = 'btn btn-danger';
-            raidBtn.style.cssText = 'padding: 0.38rem 0.72rem; font-size: 0.78rem;';
+            raidBtn.className = 'btn btn-danger btn-sm';
             if (v.on_cooldown) {
                 raidBtn.disabled = true;
                 raidBtn.textContent = `⏳ ${formatTime(v.cooldown_remaining)}`;
@@ -1446,24 +1986,43 @@ async function openMap() {
                 raidBtn.textContent = 'No Troops';
             } else {
                 raidBtn.textContent = '⚔️ Attack';
-                raidBtn.addEventListener('click', () => openDispatchModal(v));
+                raidBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openDispatchModal(v);
+                });
             }
 
             actions.append(scoutBtn, raidBtn);
             card.append(info, actions);
+            card.addEventListener('click', () => {
+                state.selectedMapVillageId = v.id;
+                renderWorldMapContent(data);
+            });
             list.appendChild(card);
         });
+    }
 
-        elements.mapContent.appendChild(list);
+    rightCol.appendChild(list);
+    layout.appendChild(rightCol);
+    elements.mapContent.appendChild(layout);
+}
+
+async function openMap() {
+    try {
+        const data = await api('/map');
+        state.lastMapData = data;
+        renderWorldMapContent(data);
         openModal(elements.modalMap);
     } catch (e) {
         showNotification(e.message, 'error');
     }
 }
 
-// Reports Modal (Battles with Round-by-Round Logs + Espionage Reports)
+// Reports Modal
 async function openReportsModal(openNow = true) {
     try {
+        state.unreadReports = 0;
+        updateReportsBadge();
         const data = await api('/reports');
         const battles = data.reports || [];
         const scouts = data.scout_reports || [];
@@ -1738,11 +2297,8 @@ function resolveQuickTarget() {
 function openQuickDispatch() {
     const target = resolveQuickTarget();
     if (!target) return;
-    if (typeof target === 'object') {
-        openDispatchModal(target);
-    } else {
-        dispatchAttack(target, null);
-    }
+    if (typeof target === 'object') openDispatchModal(target);
+    else dispatchAttack(target, null);
 }
 
 function quickScout() {
@@ -1755,6 +2311,7 @@ function quickScout() {
 function promptNewGame() {
     const name = prompt('Start a new village? Current progress will be reset.\nEnter village name:', state.village?.name || 'My Village');
     if (name && name.trim()) {
+        state.advisorDismissed = false;
         startNewGame(name.trim());
     }
 }
@@ -1778,6 +2335,7 @@ function startLiveLoop() {
         if (!state.village) return;
 
         renderResources();
+        updateDocumentTitle();
 
         const nowSec = Date.now() / 1000;
         let needsSync = false;
@@ -1795,7 +2353,6 @@ function startLiveLoop() {
             el.style.width = `${pct.toFixed(1)}%`;
         });
 
-        // Auto-sync whenever any build, training unit, research, or march reaches its milestone
         for (const b of Object.values(state.village.buildings)) {
             if (b.is_building && nowSec >= b.build_finish_time) {
                 needsSync = true;
@@ -1839,7 +2396,9 @@ function openModal(modal) {
 
 function closeModal(modal) {
     modal.classList.add('hidden');
-    document.body.style.overflow = '';
+    if (document.querySelectorAll('.modal:not(.hidden)').length === 0) {
+        document.body.style.overflow = '';
+    }
 }
 
 function closeAllModals() {
@@ -1849,6 +2408,7 @@ function closeAllModals() {
         elements.modalResearch,
         elements.modalDispatch,
         elements.modalReports,
+        elements.modalHelp,
     ].forEach(closeModal);
 }
 
@@ -1884,23 +2444,18 @@ function canBuild(btype) {
     );
 }
 
-// Icons & Formatters
-function getBuildingIcon(btype) {
-    const icons = {
-        [BuildingType.FARM]: '🌾',
-        [BuildingType.LUMBER_MILL]: '🪵',
-        [BuildingType.QUARRY]: '🪨',
-        [BuildingType.GOLD_MINE]: '⛏️',
-        [BuildingType.WAREHOUSE]: '📦',
-        [BuildingType.BARRACKS]: '🏰',
-        [BuildingType.ARCHERY_RANGE]: '🏹',
-        [BuildingType.STABLE]: '🐎',
-        [BuildingType.BLACKSMITH]: '⚒️',
-        [BuildingType.ACADEMY]: '🏛️',
-        [BuildingType.TOWER]: '🗼',
-        [BuildingType.MOAT]: '🌊',
-    };
-    return icons[btype] || '🏗️';
+// Custom SVG Avatar Helpers & Formatters
+function getBuildingImagePath(btype) {
+    return `assets/buildings/${btype}.svg`;
+}
+
+function createBuildingAvatar(btype, size = 'md') {
+    const img = document.createElement('img');
+    img.src = getBuildingImagePath(btype);
+    img.alt = formatBuildingName(btype);
+    img.className = `building-avatar building-avatar-${size}`;
+    img.loading = 'lazy';
+    return img;
 }
 
 function getUnitImagePath(utype) {
@@ -1914,18 +2469,6 @@ function createUnitAvatar(utype, size = 'md') {
     img.className = `unit-avatar unit-avatar-${size}`;
     img.loading = 'lazy';
     return img;
-}
-
-function getUnitIcon(utype) {
-    const icons = {
-        [UnitType.SCOUT]: '👁️',
-        [UnitType.PEASANT]: '👨‍🌾',
-        [UnitType.WARRIOR]: '⚔️',
-        [UnitType.PIKEMAN]: '🛡️',
-        [UnitType.ARCHER]: '🏹',
-        [UnitType.KNIGHT]: '🤺',
-    };
-    return icons[utype] || '⚔️';
 }
 
 function getTechIcon(ttype) {
@@ -2019,8 +2562,8 @@ function showNotification(message, type = 'info') {
     elements.notifications.appendChild(notif);
 
     setTimeout(() => {
-        notif.style.animation = 'slideIn 0.25s ease reverse';
-        setTimeout(() => notif.remove(), 250);
+        notif.style.animation = 'slideIn 0.24s ease reverse';
+        setTimeout(() => notif.remove(), 240);
     }, 4000);
 }
 
