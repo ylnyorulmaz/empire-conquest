@@ -2,13 +2,14 @@
 Main entry point for Empire Conquest backend.
 """
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 import sys
 
-# Add parent directory to path for absolute imports
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+# Add backend root to path for absolute imports
 sys.path.insert(0, str(Path(__file__).parent))
 
 from api import routes
@@ -16,7 +17,7 @@ from api import routes
 app = FastAPI(
     title="Empire Conquest",
     description="OGame-inspired medieval browser strategy game API",
-    version="0.1.0"
+    version="0.3.0",
 )
 
 # CORS
@@ -28,13 +29,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.get("/health")
 async def health_check():
-    return {"status": "healthy", "game": "Empire Conquest"}
+    return {"status": "healthy", "game": "Empire Conquest", "version": "0.3.0"}
 
 
 # Include API routes under /api (matches frontend API_BASE)
-app.include_router(routes.app.router, prefix="/api")
+app.include_router(routes.router, prefix="/api")
 
 # Serve frontend static files (must be last — catch-all)
 frontend_path = Path(__file__).parent.parent / "frontend"
